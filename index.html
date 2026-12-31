@@ -44,6 +44,13 @@ header{position:sticky;top:0;z-index:60;background:rgba(5,5,5,.92);backdrop-filt
 .avatar-btn{width:42px;height:42px;border-radius:50%;overflow:hidden;border:2px solid var(--red);padding:0;flex:none}
 .avatar-btn img{width:100%;height:100%;object-fit:cover}
 .avatar-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--red-dark);font-weight:800;font-size:17px;color:#fff}
+.apk-bar{padding:2px 0 10px}
+.apk-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;padding:12px 20px;border-radius:14px;background:var(--red);border:1px solid var(--red);color:#fff;box-shadow:0 8px 24px rgba(225,6,0,.35);transition:background .15s,transform .1s}
+.apk-btn:hover{background:#c20500}
+.apk-btn:active{transform:scale(.98)}
+.apk-btn svg{width:26px;height:26px;flex:none}
+.apk-btn .apk-main{font-family:'Oswald',sans-serif;font-weight:700;font-size:19px;letter-spacing:.05em;text-transform:uppercase;line-height:1.15;text-align:left}
+.apk-btn .apk-sub{display:block;font-family:'Archivo',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.02em;text-transform:none;color:rgba(255,255,255,.85)}
 nav.pills{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 12px;scrollbar-width:none}
 nav.pills::-webkit-scrollbar{display:none}
 .pill{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14.5px;color:var(--muted)}
@@ -205,6 +212,12 @@ footer .fine{color:var(--dim);font-size:13px;margin-top:16px}
         <span class="name">DEMON <em>PHONK</em></span>
       </a>
       <div class="hauth" id="hauth"></div>
+    </div>
+    <div class="apk-bar">
+      <a class="apk-btn" href="https://anshverma1299-sys.github.io/demon-phonk/DEMON-PHONK.apk" download rel="noopener" aria-label="Download DEMON PHONK Android app APK">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+        <span class="apk-main">Download App (APK)<span class="apk-sub">Android phone ke liye — bilkul free</span></span>
+      </a>
     </div>
     <nav class="pills" id="mainnav" aria-label="Main"></nav>
   </div>
