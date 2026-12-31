@@ -580,12 +580,6 @@ input[type=text],input[type=email],input[type=password],select,textarea{backgrou
   .row .rank{width:18px;font-size:14px}
   .row .icon-btn{width:34px;height:34px}
 }
-.back-bar{display:flex;align-items:center;margin:14px 0 4px}
-.back-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 17px 9px 13px;border-radius:999px;background:#2a2a2a;color:#fff;font-weight:800;font-size:15px;transition:background .15s,transform .1s}
-.back-btn:hover{background:#3a3a3a}
-.back-btn:active{transform:scale(.97)}
-.back-btn svg{width:20px;height:20px;flex:none}
-.back-btn[disabled]{opacity:.45;cursor:default;transform:none}
 section.block.cat-top{margin:14px 0 8px}
 /* ===== Song List — Spotify-style playlist, sare uploaded song ek hi list me ===== */
 .playlist{margin:22px 0 8px}
@@ -2356,32 +2350,7 @@ function goSearchPage(){
 })();
 
 /* ================= public pages ================= */
-/* Har page ke upar Back button — pichle page par le jata hai.
-   Seedha kisi page par khule ho to Home par le jata hai.
-   Home par peeche kuch na ho to button band (disabled) rahta hai. */
-var navStack = [];
-var navCurrent = null;
-var navGoingBack = false;
-function backBarHTML(){
-  var canBack = navStack.length > 0 || (navCurrent && navCurrent !== '/');
-  return '<div class="back-bar"><button type="button" class="back-btn" id="backBtn" aria-label="Back"'
-    + (canBack ? '' : ' disabled') + '>'
-    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
-    + '<span>Back</span></button></div>';
-}
-document.addEventListener('click', function(e){
-  var btn = e.target.closest ? e.target.closest('#backBtn') : null;
-  if(!btn || btn.disabled) return;
-  if(navStack.length){
-    navGoingBack = true;
-    var target = navStack.pop();
-    if(('#' + target) === location.hash) navGoingBack = false;
-    else location.hash = '#' + target;
-  } else if(navCurrent && navCurrent !== '/'){
-    location.hash = '#/';
-  }
-});
-function app(html, keepScroll){ var y = window.scrollY || 0; $('#app').innerHTML = backBarHTML() + html; window.scrollTo(0, keepScroll ? y : 0); }
+function app(html, keepScroll){ var y = window.scrollY || 0; $('#app').innerHTML = html; window.scrollTo(0, keepScroll ? y : 0); }
 function loading(){ $('#app').innerHTML = '<div class="spinner" aria-label="Loading"></div>'; }
 
 /* Song List — Spotify-style playlist. Sare song (official + jo bhi
@@ -3425,12 +3394,6 @@ function route(){
   closeSearch();
   var h = location.hash || '#/';
   var path = h.replace(/^#/, '') || '/';
-  if(navGoingBack){ navGoingBack = false; }
-  else if(navCurrent && navCurrent !== path){
-    if(navStack.length && navStack[navStack.length - 1] === path) navStack.pop();
-    else navStack.push(navCurrent);
-  }
-  navCurrent = path;
   renderHeader('#'+path);
   if(!state.loaded){ loading(); return; }
   /* Song List / Home khulte hi online approved song fresh lao,
