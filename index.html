@@ -600,6 +600,23 @@ section.block.cat-top{margin:14px 0 8px}
 .lang-opt.active .lang-check{background:var(--red);border-color:var(--red);color:#fff}
 .settings-note{color:var(--dim);font-size:13.5px;margin-top:16px;text-align:center;font-weight:600}
 @media(max-width:560px){.settings-card{padding:17px 15px}.current-lang{margin-left:0}.lang-opt{padding:14px 15px;min-height:68px}}
+/* ===== Footer fix: text kata hua na dikhe — player/bottom-nav ke
+   neeche na chhupe, mobile par links wrap hokar poore dikhen ===== */
+html,body{overflow-x:clip;max-width:100%}
+footer{padding:28px 0 calc(var(--player-h) + 30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+footer .cols{align-items:flex-start}
+footer nav{max-width:780px}
+footer .fine{max-width:840px;line-height:1.65;overflow-wrap:break-word}
+@media(max-width:900px){
+  footer{padding-bottom:calc(var(--player-h) + 96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  footer .cols{flex-direction:column;gap:14px}
+  footer nav{gap:2px 16px}
+}
+/* ===== Jamendo free music ===== */
+.jamendo-note{color:var(--muted);font-size:14px;font-weight:600;margin:16px 2px 4px;max-width:760px;line-height:1.6}
+.jamendo-note b{color:#fff}.jamendo-note b::after{content:' — '}
+.load-more-wrap{text-align:center;margin:16px 0 6px}
+.load-more-wrap .btn{min-height:48px;padding:11px 26px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 <script>
@@ -680,7 +697,7 @@ section.block.cat-top{margin:14px 0 8px}
         <a href="#/privacy">Privacy Policy</a><a href="#/terms">Terms &amp; Copyright</a>
       </nav>
     </div>
-    <p class="fine">© 2026 SONIQ. Har type ke gaane — har approved song sabke liye free play aur free download hai. Artist paisa dekar apna song bhi upload kar sakta hai.</p>
+    <p class="fine">© 2026 SONIQ. Har type ke gaane — har approved song sabke liye free play aur free download hai. Artist paisa dekar apna song bhi upload kar sakta hai. Jamendo ke free gaane unke artist ke naam ke saath diye gaye hain.</p>
   </div>
 </footer>
 </div>
@@ -757,6 +774,8 @@ section.block.cat-top{margin:14px 0 8px}
 'use strict';
 var SB_URL = 'https://juebbhxhwizpsanpyhjk.supabase.co';
 var SB_KEY = 'sb_publishable_OYOQllnWGrkvY6GQ7JGWlg_MPCg4Uoc';
+/* Jamendo free music — Client ID (public id, browser se seedha API call hoti hai) */
+var JAMENDO_CLIENT_ID = 'deefebee';
 var ADMIN_EMAILS = ['anshverma1299@gmail.com', 'aman8795334@gmail.com'];
 var sb = window.supabase.createClient(SB_URL, SB_KEY);
 var audio = document.getElementById('audio');
@@ -792,7 +811,7 @@ function songCategories(song){
   return cats;
 }
 function songInCategory(song, cat){ return songCategories(song).indexOf(cat) > -1; }
-var state = { user:null, profile:null, approved:[], loaded:true, authReady:false, queue:[], currentId:null, countedPlay:{}, shuffle:false, repeat:0, liked:{}, volume:1 };
+var state = { user:null, profile:null, approved:[], jamendo:[], jamendoOffset:0, jamendoLoading:false, jamendoDone:false, loaded:true, authReady:false, queue:[], currentId:null, countedPlay:{}, shuffle:false, repeat:0, liked:{}, volume:1 };
 var signedCache = {};
 
 function $(s, el){ return (el||document).querySelector(s); }
@@ -836,7 +855,7 @@ var I18N_ROWS = [
 ['All Songs','सभी गाने','सब गाना'],
 ['All songs →','सभी गाने →','सब गाना →'],
 ['Song List','गाना लिस्ट','गाना लिस्ट'],
-['SONIQ par har type ke gaane — Hindi, Bhojpuri, English, Punjabi, Phonk sab ek jagah, bilkul free.','SONIQ पर हर तरह के गाने — हिंदी, भोजपुरी, अंग्रेज़ी, पंजाबी, फोंक सब एक जगह, बिल्कुल मुफ़्त।','SONIQ पर हर तरह के गाना — हिंदी, भोजपुरी, अंग्रेज़ी, पंजाबी, फोंक सब एके जगह, एकदम मुफ़्त।','Every type of song on SONIQ — Hindi, Bhojpuri, English, Punjabi, Phonk, all in one place, completely free.'],
+['SONIQ par har type ke gaane — Hindi, Bhojpuri, English, Punjabi, Phonk sab ek jagah, bilkul free. Jamendo ke free gaane bhi jude hain.','SONIQ पर हर तरह के गाने — हिंदी, भोजपुरी, अंग्रेज़ी, पंजाबी, फोंक सब एक जगह, बिल्कुल मुफ़्त। Jamendo के मुफ़्त गाने भी जुड़े हैं।','SONIQ पर हर तरह के गाना — हिंदी, भोजपुरी, अंग्रेज़ी, पंजाबी, फोंक सब एके जगह, एकदम मुफ़्त। Jamendo के मुफ़्त गाना भी जुड़ल बा।','Every type of song on SONIQ — Hindi, Bhojpuri, English, Punjabi, Phonk, all in one place, completely free. Free songs from Jamendo are included too.'],
 ['Har Type Ke','हर तरह के','हर तरह के','Every Type of'],
 ['Gaane','गाने','गाना','Songs'],
 ['Genre / Song Type — har type ka gana chalega','शैली / गाने का प्रकार — हर तरह का गाना चलेगा','शैली / गाना के प्रकार — हर तरह के गाना चली','Genre / Song Type — every type of song works'],
@@ -873,7 +892,16 @@ var I18N_ROWS = [
 ['Next song','अगला गाना','अगला गाना'],
 ['Download this song free','यह गाना मुफ़्त डाउनलोड करो','ई गाना मुफ़्त डाउनलोड करा'],
 ['Loading','लोड हो रहा है','लोड हो रहल बा'],
-['© 2026 SONIQ. Har type ke gaane — har approved song sabke liye free play aur free download hai. Artist paisa dekar apna song bhi upload kar sakta hai.','© 2026 SONIQ. हर तरह के गाने — हर मंज़ूर गाना सबके लिए मुफ़्त सुनना और मुफ़्त डाउनलोड है। कलाकार पैसे देकर अपना गाना भी अपलोड कर सकता है।','© 2026 SONIQ. हर तरह के गाना — हर मंज़ूर गाना सब खातिर मुफ़्त सुनल आ मुफ़्त डाउनलोड बा। कलाकार पैसा दे के आपन गाना भी अपलोड कर सकेला।','© 2026 SONIQ. Every type of song — every approved song is free to play and download for everyone. Artists can also pay and upload their own song.'],
+['© 2026 SONIQ. Har type ke gaane — har approved song sabke liye free play aur free download hai. Artist paisa dekar apna song bhi upload kar sakta hai. Jamendo ke free gaane unke artist ke naam ke saath diye gaye hain.','© 2026 SONIQ. हर तरह के गाने — हर मंज़ूर गाना सबके लिए मुफ़्त सुनना और मुफ़्त डाउनलोड है। कलाकार पैसे देकर अपना गाना भी अपलोड कर सकता है। Jamendo के मुफ़्त गाने उनके कलाकार के नाम के साथ दिए गए हैं।','© 2026 SONIQ. हर तरह के गाना — हर मंज़ूर गाना सब खातिर मुफ़्त सुनल आ मुफ़्त डाउनलोड बा। कलाकार पैसा दे के आपन गाना भी अपलोड कर सकेला। Jamendo के मुफ़्त गाना ओकर कलाकार के नाम के साथ देहल गइल बा।','© 2026 SONIQ. Every type of song — every approved song is free to play and download for everyone. Artists can also pay and upload their own song. Free songs from Jamendo are shown with their artists’ names.'],
+['Jamendo Free Music','Jamendo मुफ़्त म्यूज़िक','Jamendo मुफ़्त म्यूज़िक'],
+['Jamendo ke free gaane bhi SONIQ me jude hain — har gaane ke saath artist ka naam diya hai. Play karo aur free download karo.','Jamendo के मुफ़्त गाने भी SONIQ में जुड़े हैं — हर गाने के साथ कलाकार का नाम दिया है। सुनो और मुफ़्त डाउनलोड करो।','Jamendo के मुफ़्त गाना भी SONIQ में जुड़ल बा — हर गाना के साथ कलाकार के नाम देहल बा। सुना आ मुफ़्त डाउनलोड करा।','Free songs from Jamendo are now on SONIQ too — every song shows its artist. Play and download free.'],
+['Aur free gaane lao','और मुफ़्त गाने लाओ','आउर मुफ़्त गाना लावा','Load more free songs'],
+['Free gaane load ho rahe hain…','मुफ़्त गाने लोड हो रहे हैं…','मुफ़्त गाना लोड हो रहल बा…','Loading free songs…'],
+['Jamendo ke free gaane load nahi hue. Internet check karke phir try karo.','Jamendo के मुफ़्त गाने लोड नहीं हुए। इंटरनेट जाँचकर फिर कोशिश करो।','Jamendo के मुफ़्त गाना लोड ना भइल। इंटरनेट जाँच के फिर कोशिश करा।','Jamendo free songs could not load. Check your internet and try again.'],
+['Jamendo par dekho','Jamendo पर देखो','Jamendo पर देखा','View on Jamendo'],
+['License dekho','लाइसेंस देखो','लाइसेंस देखा','View license'],
+['Source','स्रोत','स्रोत'],
+['Free music from Jamendo','Jamendo का मुफ़्त म्यूज़िक','Jamendo के मुफ़्त म्यूज़िक'],
 ['Sab results dekho →','सभी रिज़ल्ट देखो →','सब रिज़ल्ट देखा →','See all results →'],
 ['Naam check karke phir likho.','नाम जाँचकर फिर लिखो।','नाम जाँच के फिर लिखा।','Check the name and type again.'],
 /* home */
@@ -1274,6 +1302,7 @@ var I18N_ROWS = [
 ];
 /* App ke andar download wale shabdon ki jagah sirf play wale shabd */
 var I18N_INAPP_ROWS = [
+['Jamendo ke free gaane bhi SONIQ me jude hain — har gaane ke saath artist ka naam diya hai. Play karo aur free download karo.','Jamendo के मुफ़्त गाने भी SONIQ में जुड़े हैं — हर गाने के साथ कलाकार का नाम दिया है। मुफ़्त सुनो।','Jamendo के मुफ़्त गाना भी SONIQ में जुड़ल बा — हर गाना के साथ कलाकार के नाम देहल बा। मुफ़्त सुना।','Free songs from Jamendo are now on SONIQ too — every song shows its artist. Play free.'],
 ['100% Free Downloads','100% मुफ़्त गाने','100% मुफ़्त गाना','100% Free Songs'],
 ['Hindi, Bhojpuri, English, Punjabi, Phonk — har type ke gaane free suno aur download karo, login ki zaroorat nahi. Artist paisa dekar apna song bhi upload kar sakta hai.','हिंदी, भोजपुरी, अंग्रेज़ी, पंजाबी, फोंक — हर तरह के गाने मुफ़्त सुनो, लॉगिन की ज़रूरत नहीं। कलाकार पैसे देकर अपना गाना भी अपलोड कर सकता है।','हिंदी, भोजपुरी, अंग्रेज़ी, पंजाबी, फोंक — हर तरह के गाना मुफ़्त सुना, लॉगिन के ज़रूरत नइखे। कलाकार पैसा दे के आपन गाना भी अपलोड कर सकेला।','Hindi, Bhojpuri, English, Punjabi, Phonk — every type of song, free to play, no login needed. Artists can also pay and upload their own song.'],
 ['© 2026 SONIQ. Sirf admin song upload kar sakta hai — baaki sab users ke liye har song free play aur free download hai.','© 2026 SONIQ. गाने सिर्फ़ एडमिन अपलोड कर सकता है — बाकी सबके लिए हर गाना मुफ़्त सुनना है।','© 2026 SONIQ. गाना खाली एडमिन अपलोड कर सकेला — बाकी सब खातिर हर गाना मुफ़्त सुनल बा।','© 2026 SONIQ. Only the admin can upload songs — for everyone else, every song is free to play.'],
@@ -1284,7 +1313,7 @@ var I18N_INAPP_ROWS = [
 ['Aage badhne ke liye free account banao ya login karo. Song sunna aur download karna bina account ke bhi free hai.','आगे बढ़ने के लिए मुफ़्त अकाउंट बनाओ या लॉगिन करो। गाना सुनना बिना अकाउंट के भी मुफ़्त है।','आगे बढ़े खातिर मुफ़्त अकाउंट बनावा भा लॉगिन करा। गाना सुनल बिना अकाउंट के भी मुफ़्त बा।','Create a free account or log in to continue. Listening to songs is free even without an account.'],
 ['Bilkul free hai. Songs sirf admin daalta hai — aap har song free play aur download kar sakte hain.','बिल्कुल मुफ़्त है। गाने सिर्फ़ एडमिन डालता है — आप हर गाना मुफ़्त सुन सकते हैं।','एकदम मुफ़्त बा। गाना खाली एडमिन डाले ला — रउआ हर गाना मुफ़्त सुन सकत बानी।','It is completely free. Only the admin adds songs — you can play every song free.'],
 ['Admin login song upload karne ke liye hai. Baaki users bina login ke bhi har song free play aur download kar sakte hain.','एडमिन लॉगिन गाना अपलोड करने के लिए है। बाकी लोग बिना लॉगिन के भी हर गाना मुफ़्त सुन सकते हैं।','एडमिन लॉगिन गाना अपलोड करे खातिर बा। बाकी लोग बिना लॉगिन के भी हर गाना मुफ़्त सुन सकत बाड़न।','Admin login is for uploading songs. Everyone else can play every song free, even without logging in.'],
-['© 2026 SONIQ. Har type ke gaane — har approved song sabke liye free play aur free download hai. Artist paisa dekar apna song bhi upload kar sakta hai.','© 2026 SONIQ. हर मंज़ूर गाना सबके लिए मुफ़्त सुनना है। कलाकार पैसे देकर अपना गाना भी अपलोड कर सकता है।','© 2026 SONIQ. हर मंज़ूर गाना सब खातिर मुफ़्त सुनल बा। कलाकार पैसा दे के आपन गाना भी अपलोड कर सकेला।','© 2026 SONIQ. Every approved song is free to play for everyone. Artists can also pay and upload their own song.'],
+['© 2026 SONIQ. Har type ke gaane — har approved song sabke liye free play aur free download hai. Artist paisa dekar apna song bhi upload kar sakta hai. Jamendo ke free gaane unke artist ke naam ke saath diye gaye hain.','© 2026 SONIQ. हर मंज़ूर गाना सबके लिए मुफ़्त सुनना है। कलाकार पैसे देकर अपना गाना भी अपलोड कर सकता है। Jamendo के मुफ़्त गाने उनके कलाकार के नाम के साथ दिए गए हैं।','© 2026 SONIQ. हर मंज़ूर गाना सब खातिर मुफ़्त सुनल बा। कलाकार पैसा दे के आपन गाना भी अपलोड कर सकेला। Jamendo के मुफ़्त गाना ओकर कलाकार के नाम के साथ देहल गइल बा।','© 2026 SONIQ. Every approved song is free to play for everyone. Artists can also pay and upload their own song. Free songs from Jamendo are shown with their artists’ names.'],
 ['Account bilkul free hai. Har song free play aur download karo — aur artist ho to paisa dekar apna song bhi upload kar sakte ho.','अकाउंट बिल्कुल मुफ़्त है। हर गाना मुफ़्त सुनो — और कलाकार हो तो पैसे देकर अपना गाना भी अपलोड कर सकते हो।','अकाउंट एकदम मुफ़्त बा। हर गाना मुफ़्त सुना — आ कलाकार बाड़ा त पैसा दे के आपन गाना भी अपलोड कर सकत बाड़ा।','The account is completely free. Play every song free — and if you are an artist, you can also pay and upload your own song.'],
 ['Login karke apna song upload karo aur apne uploads dekho. Bina login ke bhi har song free play aur download hota hai.','लॉगिन करके अपना गाना अपलोड करो और अपने अपलोड देखो। बिना लॉगिन के भी हर गाना मुफ़्त सुनना होता है।','लॉगिन करके आपन गाना अपलोड करा आ आपन अपलोड देखा। बिना लॉगिन के भी हर गाना मुफ़्त सुनल होला।','Log in to upload your song and see your uploads. Every song plays free even without logging in.'],
 ['Sabke liye free play + free download','सबके लिए मुफ़्त सुनना','सब खातिर मुफ़्त सुनल','Free play for everyone'],
@@ -1322,6 +1351,7 @@ var I18N_PATTERNS = [
   [/^Reset link sent to (.+)\. Open it and set a new password\.$/, 'बदलने का लिंक $1 पर भेज दिया गया। उसे खोलकर नया पासवर्ड रखो।', 'बदले के लिंक $1 पर भेज देहल गइल। ओके खोल के नया पासवर्ड राखा।', 'Reset link sent to $1. Open it and set a new password.'],
   [/^Member since (.+)$/, '$1 से सदस्य', '$1 से सदस्य बाड़न', 'Member since $1'],
   [/^Released (.+?) · Official SONIQ release$/, 'रिलीज़: $1 · ऑफ़िशियल SONIQ रिलीज़', 'रिलीज़: $1 · ऑफ़िशियल SONIQ रिलीज़', 'Released $1 · Official SONIQ release'],
+  [/^Released (.+?) · Free music from Jamendo$/, 'रिलीज़: $1 · Jamendo का मुफ़्त म्यूज़िक', 'रिलीज़: $1 · Jamendo के मुफ़्त म्यूज़िक', 'Released $1 · Free music from Jamendo'],
   [/^Released (.+?) · Uploaded by admin$/, 'रिलीज़: $1 · एडमिन द्वारा अपलोड', 'रिलीज़: $1 · एडमिन द्वारा अपलोड', 'Released $1 · Uploaded by admin'],
   [/^Signed in as (.+?) · approve songs to make them public and free\.$/, '$1 से लॉगिन हो · गानों को मंज़ूर करो ताकि वे सबके लिए मुफ़्त दिखें।', '$1 से लॉगिन बानी · गाना के मंज़ूर करा ताकि ऊ सब खातिर मुफ़्त दिखे।', 'Signed in as $1 · approve songs to make them public and free.'],
   [/^Uploaded by (.+?) · (.+)$/, 'अपलोड किया: $1 · $2', 'अपलोड कइले बाड़न: $1 · $2', 'Uploaded by $1 · $2'],
@@ -1489,7 +1519,7 @@ function songCard(song, badge){
     + '<button class="play-fab" data-play="'+esc(song.id)+'" aria-label="Play '+esc(song.title)+'">'+(playing?ICONS.pause:ICONS.play)+'</button></div>'
     + '<div class="body"><a class="title" data-no-i18n href="#/song/'+encodeURIComponent(song.id)+'">'+esc(song.title)+'</a>'
     + '<div class="artist" data-no-i18n>'+esc(song.artist)+'</div>'
-    + '<div class="meta"><span>'+esc(song.genre||'Music')+'</span><span>'+fmtTime(song.duration_seconds)+'</span><span data-dl-count="'+esc(song.id)+'">'+fmtNum(song.downloads)+' downloads</span></div>'
+    + '<div class="meta"><span>'+esc(song.genre||'Music')+'</span><span>'+fmtTime(song.duration_seconds)+'</span>'+(song.jamendo?'<span>Jamendo Free</span>':'<span data-dl-count="'+esc(song.id)+'">'+fmtNum(song.downloads)+' downloads</span>')+'</div>'
     + '<div class="actions"><button class="btn" data-download="'+esc(song.id)+'">'+ICONS.download+' Free MP3</button>'
     + '<button class="icon-btn'+(state.liked[song.id]?' liked':'')+'" data-like="'+esc(song.id)+'" aria-label="Liked Songs">'+(state.liked[song.id]?ICONS.heartFill:ICONS.heart)+'</button>'
     + '<button class="icon-btn" data-share="'+esc(song.id)+'" aria-label="Share '+esc(song.title)+'">'+ICONS.share+'</button></div>'
@@ -1501,7 +1531,7 @@ function songRow(song, rank){
     + (rank!=null ? '<div class="rank">'+rank+'</div>' : '')
     + '<div class="thumb" data-play="'+esc(song.id)+'" title="Play '+esc(song.title)+'">'+coverHTML(song)+'</div>'
     + '<div class="grow"><a class="t" data-no-i18n href="#/song/'+encodeURIComponent(song.id)+'">'+esc(song.title)+'</a>'
-    + '<div class="s">'+esc(song.artist)+' · '+esc(song.genre||'Music')+' · '+fmtTime(song.duration_seconds)+'<span class="dl-meta"> · <span data-dl-count="'+esc(song.id)+'">'+fmtNum(song.downloads)+' downloads</span></span> · '+fmtNum(song.plays)+' plays</div></div>'
+    + '<div class="s">'+esc(song.artist)+' · '+esc(song.genre||'Music')+(song.jamendo?' · Jamendo Free':'')+' · '+fmtTime(song.duration_seconds)+(song.jamendo?'':'<span class="dl-meta"> · <span data-dl-count="'+esc(song.id)+'">'+fmtNum(song.downloads)+' downloads</span></span> · '+fmtNum(song.plays)+' plays')+'</div></div>'
     + (state.currentId===song.id && !audio.paused ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' : '')
     + '<button class="icon-btn'+(state.liked[song.id]?' liked':'')+'" data-like="'+esc(song.id)+'" aria-label="Liked Songs">'+(state.liked[song.id]?ICONS.heartFill:ICONS.heart)+'</button>'
     + '<span class="dur">'+fmtTime(song.duration_seconds)+'</span>'
@@ -1511,7 +1541,7 @@ function songRow(song, rank){
 }
 /* Online approved song sabse upar (naya pehle), phir official tracks —
    jo bhi song upload/approve hoga, Song List me sabse upar dikhega. */
-function allSongs(){ return state.approved.concat(OFFICIAL); }
+function allSongs(){ return state.approved.concat(OFFICIAL, state.jamendo); }
 function publicDesc(song){
   return String((song && song.description) || '').replace(/^\[PAID UPLOAD[^\]]*\][^\n]*\n?/,'').trim();
 }
@@ -1571,6 +1601,122 @@ function loadApproved(){
     .then(function(rows){ return hydrateSongs(rows); })
     .then(function(rows){ state.approved = rows; state.loaded = true; state.approvedAt = Date.now(); })
     .catch(function(err){ state.loaded = true; state.loadError = err; });
+}
+/* ================= Jamendo free music =================
+   Jamendo API se free gaane seedha browser me aate hain — koi upload
+   nahi, koi paisa nahi. Har gaane ke saath artist ka naam dikhta hai
+   aur song page par Jamendo + license ka link bhi milta hai. */
+function jamendoGenre(t){
+  var genres = t.musicinfo && t.musicinfo.tags && t.musicinfo.tags.genres;
+  if(genres && genres.length){
+    var g = String(genres[0]).replace(/[-_]/g,' ');
+    return g.charAt(0).toUpperCase() + g.slice(1);
+  }
+  return 'Free Music';
+}
+function jamendoSong(t){
+  var genres = (t.musicinfo && t.musicinfo.tags && t.musicinfo.tags.genres) || [];
+  return {
+    id:'jamendo-' + t.id, jamendo:true, jamendoId:String(t.id),
+    title:t.name || 'Untitled', artist:t.artist_name || 'Unknown Artist',
+    genre:jamendoGenre(t),
+    categories:genres.map(function(g){ g=String(g).replace(/[-_]/g,' '); return g.charAt(0).toUpperCase()+g.slice(1); }),
+    description:(t.album_name ? 'Album: ' + t.album_name + '. ' : '') + 'Jamendo free music — artist: ' + (t.artist_name || '') + '.',
+    audio_url:t.audio || null,
+    download_url:(t.audiodownload_allowed === false ? null : (t.audiodownload || null)),
+    cover_url:t.image || t.album_image || null,
+    file_name:((t.name || 'song') + ' - ' + (t.artist_name || 'Jamendo') + '.mp3').replace(/[\\/:*?"<>|]/g,''),
+    duration_seconds:t.duration || 0, file_size_bytes:0,
+    downloads:0, plays:0, featured:false, status:'approved',
+    created_at:t.releasedate || null,
+    license_url:t.license_ccurl || null, jamendo_url:t.shareurl || null
+  };
+}
+function jamendoFetch(params){
+  var url = 'https://api.jamendo.com/v3.0/tracks/?client_id=' + JAMENDO_CLIENT_ID
+    + '&format=json&audioformat=mp32&include=musicinfo&' + params;
+  return fetch(url).then(function(res){
+    if(!res.ok) throw new Error('Jamendo HTTP ' + res.status);
+    return res.json();
+  }).then(function(data){
+    if(!data || !data.headers || data.headers.status !== 'success') throw new Error('Jamendo API error');
+    return data.results || [];
+  });
+}
+function addJamendoSongs(tracks){
+  var seen = {};
+  state.jamendo.forEach(function(s){ seen[s.id] = true; });
+  var added = [];
+  (tracks || []).forEach(function(t){
+    if(!t || !t.audio) return;
+    var song = jamendoSong(t);
+    if(seen[song.id]) return;
+    seen[song.id] = true;
+    state.jamendo.push(song);
+    added.push(song);
+  });
+  return added;
+}
+/* Sabse popular free gaane pehle, phir "Aur free gaane lao" se agle. */
+function loadJamendo(limit){
+  limit = limit || 30;
+  if(state.jamendoLoading || state.jamendoDone) return Promise.resolve([]);
+  state.jamendoLoading = true;
+  return jamendoFetch('limit=' + limit + '&offset=' + state.jamendoOffset + '&order=popularity_total')
+    .then(function(tracks){
+      state.jamendoOffset += tracks.length;
+      if(tracks.length < limit) state.jamendoDone = true;
+      state.jamendoLoading = false;
+      return addJamendoSongs(tracks);
+    })
+    .catch(function(err){ state.jamendoLoading = false; throw err; });
+}
+/* Search me Jamendo par bhi khojo — jo mile wo list me jud jata hai,
+   taaki play / download / song page sab chale. */
+var jamendoSearchCache = {};
+function searchJamendo(q){
+  q = String(q || '').trim();
+  if(q.length < 2) return Promise.resolve([]);
+  var key = q.toLowerCase();
+  if(jamendoSearchCache[key]) return Promise.resolve(jamendoSearchCache[key]);
+  return jamendoFetch('limit=20&order=popularity_total&search=' + encodeURIComponent(q))
+    .then(function(tracks){
+      var songs = addJamendoSongs(tracks);
+      jamendoSearchCache[key] = songs;
+      return songs;
+    })
+    .catch(function(){ return []; });
+}
+/* Share link se seedha Jamendo song khule to id se gaana lao. */
+function loadJamendoTrack(jamendoId){
+  return jamendoFetch('limit=1&id=' + encodeURIComponent(jamendoId))
+    .then(function(tracks){ addJamendoSongs(tracks); return findSong('jamendo-' + jamendoId); })
+    .catch(function(){ return null; });
+}
+function jamendoNoteHTML(){
+  if(!state.jamendo.length && state.jamendoDone) return '';
+  return '<p class="jamendo-note"><b>Jamendo Free Music</b> '
+    + '<span>Jamendo ke free gaane bhi SONIQ me jude hain — har gaane ke saath artist ka naam diya hai. Play karo aur free download karo.</span></p>'
+    + (state.jamendoDone ? '' :
+      '<div class="load-more-wrap"><button class="btn btn-red" id="jamendoMore">Aur free gaane lao</button></div>');
+}
+function bindJamendoMore(){
+  var btn = $('#jamendoMore');
+  if(!btn) return;
+  btn.addEventListener('click', function(){
+    btn.disabled = true;
+    btn.textContent = 'Free gaane load ho rahe hain…';
+    loadJamendo(30).then(function(){
+      var path = (location.hash || '#/').replace(/^#/,'') || '/';
+      if(path === '/') pageHome(true);
+      else if(path === '/songs') pageSongs(true);
+      refreshPlayIcons();
+    }).catch(function(){
+      btn.disabled = false;
+      btn.textContent = 'Aur free gaane lao';
+      toast('Jamendo ke free gaane load nahi hue. Internet check karke phir try karo.');
+    });
+  });
 }
 var refreshingApproved = false;
 function refreshApprovedIfStale(path){
@@ -1680,7 +1826,7 @@ function playSong(song, queueList){
   syncNowPlaying(song); refreshLikeIcons();
   toast('▶ ' + song.title + ' chal raha hai');
   startAudio(song, false);
-  if(!song.official && !state.countedPlay[song.id]){
+  if(!song.official && !song.jamendo && !state.countedPlay[song.id]){
     state.countedPlay[song.id] = true;
     sb.rpc('increment_play', { p_song_id: song.id }).then(function(){ song.plays=(song.plays||0)+1; }, function(){});
   }
@@ -1888,6 +2034,17 @@ function triggerDownload(url, name){
 function downloadSong(song){
   if(!song) return;
   if(document.documentElement.classList.contains('in-app')){ toast('App me download nahi hota — sirf play karo. Download website par free hai.'); return; }
+  if(song.jamendo){
+    if(song.download_url){
+      triggerDownload(song.download_url, song.file_name);
+      toast('Downloading '+song.title+' — free');
+    } else if(song.jamendo_url){
+      window.open(song.jamendo_url, '_blank', 'noopener');
+    } else {
+      toast('Download failed. Please try again.');
+    }
+    return;
+  }
   if(song.official){
     var url = playableUrl(song);
     if(url && url.slice(0,5) === 'blob:'){
@@ -2024,6 +2181,16 @@ function renderSearchResults(){
   box.hidden = false;
   var allBtn = $('#searchAll');
   if(allBtn) allBtn.addEventListener('click', goSearchPage);
+  /* Jamendo par bhi khojo — result aate hi upar wali list badh jayegi */
+  if(q.length >= 2 && state.jamendoTopSearchedFor !== q){
+    clearTimeout(state.jamendoTopSearchTimer);
+    state.jamendoTopSearchTimer = setTimeout(function(){
+      searchJamendo(q).then(function(found){
+        state.jamendoTopSearchedFor = q;
+        if(found.length && input.value.trim().toLowerCase() === q && !box.hidden) renderSearchResults();
+      });
+    }, 450);
+  }
 }
 function goSearchPage(){
   state.searchQuery = $('#songSearch').value.trim();
@@ -2077,7 +2244,7 @@ document.addEventListener('click', function(e){
     location.hash = '#/';
   }
 });
-function app(html){ $('#app').innerHTML = backBarHTML() + html; window.scrollTo(0,0); }
+function app(html, keepScroll){ var y = window.scrollY || 0; $('#app').innerHTML = backBarHTML() + html; window.scrollTo(0, keepScroll ? y : 0); }
 function loading(){ $('#app').innerHTML = '<div class="spinner" aria-label="Loading"></div>'; }
 
 /* Song List — Spotify-style playlist. Sare song (official + jo bhi
@@ -2112,7 +2279,7 @@ function bindSongList(getList){
     state.currentId = null; playSong(pick, list);
   });
 }
-function pageHome(){
+function pageHome(keepScroll){
   var list = allSongs();
   var liked = list.filter(function(s){ return state.liked[s.id]; });
   state.pageList = list;
@@ -2121,7 +2288,7 @@ function pageHome(){
   var quick = list.slice(0,6);
   var html = '<div class="greet">'
     + '<h1>'+greet+'</h1>'
-    + '<p class="greet-sub">SONIQ par har type ke gaane — Hindi, Bhojpuri, English, Punjabi, Phonk sab ek jagah, bilkul free.</p>'
+    + '<p class="greet-sub">SONIQ par har type ke gaane — Hindi, Bhojpuri, English, Punjabi, Phonk sab ek jagah, bilkul free. Jamendo ke free gaane bhi jude hain.</p>'
     + '<div class="quick-grid">' + quick.map(function(song){
         return '<button class="quick" data-play="'+esc(song.id)+'"><span class="qthumb">'+coverHTML(song)+'</span>'
           + '<span class="qt" data-no-i18n>'+esc(song.title)+'</span>'
@@ -2131,7 +2298,8 @@ function pageHome(){
   /* Song List: sare song ek hi Spotify-style list me.
      Naya upload approve hote hi apne aap is list me aa jata hai. */
   html += '<section class="playlist">' + songListActionsHTML()
-    + '<div class="rows">' + list.map(function(s,i){ return songRow(s, i+1); }).join('') + '</div></section>';
+    + '<div class="rows">' + list.map(function(s,i){ return songRow(s, i+1); }).join('') + '</div>'
+    + jamendoNoteHTML() + '</section>';
   html += '<section class="artist-banner"><h2>Apna Song SONIQ Par Dalo</h2>'
     + '<p>Artist ho? Har type ka gana chalega — Hindi, Bhojpuri, English, Punjabi, Phonk, jo bhi ho. Paisa dekar apna song upload karo, admin payment aur song check karke approve karega, phir tumhara song isi Song List me sabko dikhega, bilkul Spotify jaisa.</p>'
     + '<div class="cta"><a class="btn btn-red" href="#/upload">' + ICONS.upload + ' Upload Your Song</a>'
@@ -2140,8 +2308,9 @@ function pageHome(){
     html += '<section class="block"><div class="sec-head"><h2>Liked Songs</h2><a href="#/liked">View all →</a></div>'
       + '<div class="rows">' + liked.slice(0,5).map(function(s){ return songRow(s); }).join('') + '</div></section>';
   }
-  app(html);
+  app(html, keepScroll);
   bindSongList(function(){ return list; });
+  bindJamendoMore();
 }
 function pageLiked(){
   var list = allSongs().filter(function(s){ return state.liked[s.id]; });
@@ -2162,23 +2331,36 @@ function pageLiked(){
   if(lp) lp.addEventListener('click', function(){ state.currentId=null; playSong(list[0], list); });
 }
 
-function pageSongs(){
+function pageSongs(keepScroll){
   var all = allSongs();
   var current = all;
   state.pageList = all;
   app('<section class="playlist">' + songListActionsHTML()
     + '<div class="toolbar"><input type="search" class="search" id="q" placeholder="Search title or artist…" aria-label="Search songs" value="' + esc(state.searchQuery || '') + '">'
     + '</div>'
-    + '<div id="songList"></div></section>');
+    + '<div id="songList"></div></section>', keepScroll);
   function render(){
     var q = $('#q').value.trim().toLowerCase();
     current = allSongs().filter(function(s){
       return !q || s.title.toLowerCase().indexOf(q)>-1 || s.artist.toLowerCase().indexOf(q)>-1;
     });
     state.pageList = current;
-    $('#songList').innerHTML = current.length
+    $('#songList').innerHTML = (current.length
       ? '<div class="rows">' + current.map(function(s,i){ return songRow(s, i+1); }).join('') + '</div>'
-      : '<div class="empty"><h3>No songs found</h3><p>Try a different search.</p></div>';
+      : '<div class="empty"><h3>No songs found</h3><p>Try a different search.</p></div>')
+      + (q ? '' : jamendoNoteHTML());
+    bindJamendoMore();
+    /* Jamendo par bhi khojo — naya gaana mile to list khud badh jayegi */
+    if(q.length >= 2 && state.jamendoSearchedFor !== q){
+      clearTimeout(state.jamendoSearchTimer);
+      state.jamendoSearchTimer = setTimeout(function(){
+        searchJamendo(q).then(function(found){
+          state.jamendoSearchedFor = q;
+          var input = $('#q');
+          if(found.length && input && input.value.trim().toLowerCase() === q) render();
+        });
+      }, 450);
+    }
   }
   $('#q').addEventListener('input', render);
   bindSongList(function(){ return current; });
@@ -2189,7 +2371,7 @@ function pageTrending(){
   var ranked = state.approved.slice().sort(function(a,b){
     return ((b.downloads||0)*2 + (b.plays||0)) - ((a.downloads||0)*2 + (a.plays||0));
   });
-  var list = ranked.length ? ranked : OFFICIAL;
+  var list = ranked.length ? ranked.concat(state.jamendo) : OFFICIAL.concat(state.jamendo);
   state.pageList = list;
   app('<div class="page-head"><h1>Trending <span style="color:var(--red)">Now</span></h1>'
     + '<p>' + (ranked.length ? 'Ranked by real downloads and plays.' : 'Official SONIQ tracks — online approved song aate hi yahan dikhenge.') + '</p></div>'
@@ -2197,7 +2379,7 @@ function pageTrending(){
 }
 
 function pageLatest(){
-  var list = state.approved.concat(OFFICIAL);
+  var list = state.approved.concat(OFFICIAL, state.jamendo);
   state.pageList = list;
   app('<div class="page-head"><h1>Latest <span style="color:var(--red)">Uploads</span></h1>'
     + '<p>Newest approved songs first. Free play and free download for everyone.</p></div>'
@@ -2206,6 +2388,16 @@ function pageLatest(){
 
 function pageSong(id){
   var song = findSong(id);
+  if(!song && String(id).indexOf('jamendo-') === 0){
+    loading();
+    loadJamendoTrack(String(id).slice(8)).then(function(found){
+      var path = (location.hash || '').replace(/^#/,'');
+      if(path !== '/song/' + id) return;
+      if(found) pageSong(id);
+      else app('<div class="empty" style="margin-top:30px"><h3>Song not found</h3><p>This song may not be approved yet, or the link is wrong.</p><a class="btn btn-red" href="#/songs">Browse All Songs</a></div>');
+    });
+    return;
+  }
   if(!song){
     app('<div class="empty" style="margin-top:30px"><h3>Song not found</h3><p>This song may not be approved yet, or the link is wrong.</p><a class="btn btn-red" href="#/songs">Browse All Songs</a></div>');
     return;
@@ -2213,27 +2405,35 @@ function pageSong(id){
   state.pageList = allSongs();
   var playing = state.currentId===song.id && !audio.paused;
   app('<div class="detail"><div class="big-cover">' + coverHTML(song)
-    + (song.official ? '<span class="badge red">Official</span>' : (song.featured ? '<span class="badge">Featured</span>' : ''))
+    + (song.official ? '<span class="badge red">Official</span>' : (song.jamendo ? '<span class="badge red">Jamendo Free</span>' : (song.featured ? '<span class="badge">Featured</span>' : '')))
     + '</div><div>'
     + '<h1 data-no-i18n>'+esc(song.title)+'</h1><div class="artist" data-no-i18n>'+esc(song.artist)+'</div>'
     + '<div class="stats">'
     + '<div class="stat"><b>'+fmtTime(song.duration_seconds)+'</b><span>Duration</span></div>'
-    + '<div class="stat"><b>'+fmtSize(song.file_size_bytes)+'</b><span>File size</span></div>'
-    + '<div class="stat"><b data-dl-big="'+esc(song.id)+'">'+fmtNum(song.downloads)+'</b><span>Downloads</span></div>'
-    + '<div class="stat"><b>'+fmtNum(song.plays)+'</b><span>Plays</span></div>'
+    + (song.jamendo
+      ? '<div class="stat"><b>Jamendo</b><span>Source</span></div>'
+      : '<div class="stat"><b>'+fmtSize(song.file_size_bytes)+'</b><span>File size</span></div>'
+        + '<div class="stat"><b data-dl-big="'+esc(song.id)+'">'+fmtNum(song.downloads)+'</b><span>Downloads</span></div>'
+        + '<div class="stat"><b>'+fmtNum(song.plays)+'</b><span>Plays</span></div>')
     + '<div class="stat"><b>'+esc(song.genre||'Music')+'</b><span>Genre</span></div>'
     + '</div>'
     + (publicDesc(song) ? '<p class="desc">'+esc(publicDesc(song))+'</p>' : '')
-    + '<p class="hint">Released '+fmtDate(song.created_at)+' · '+(song.official?'Official SONIQ release':'Artist upload')+'</p>'
+    + '<p class="hint">Released '+fmtDate(song.created_at)+' · '+(song.official?'Official SONIQ release':(song.jamendo?'Free music from Jamendo':'Artist upload'))+'</p>'
     + '<div class="cta"><button class="btn btn-red btn-play-big" data-play="'+esc(song.id)+'" aria-label="'+(playing?'Pause':'Play')+'">'+(playing?ICONS.pause:ICONS.play)+'</button>'
     + '<button class="icon-btn'+(state.liked[song.id]?' liked':'')+'" data-like="'+esc(song.id)+'" aria-label="Liked Songs" style="width:48px;height:48px">'+(state.liked[song.id]?ICONS.heartFill:ICONS.heart)+'</button>'
     + '<button class="btn" data-download="'+esc(song.id)+'">'+ICONS.download+' Download Free</button>'
     + '<button class="btn btn-ghost" data-share="'+esc(song.id)+'">'+ICONS.share+' Share</button></div>'
-    + '<p style="margin-top:22px"><button class="chip-btn danger" id="reportBtn">Report copyright issue</button></p>'
+    + (song.jamendo
+      ? '<p style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap">'
+        + (song.jamendo_url ? '<a class="chip-btn" href="'+esc(song.jamendo_url)+'" target="_blank" rel="noopener">Jamendo par dekho</a>' : '')
+        + (song.license_url ? '<a class="chip-btn" href="'+esc(song.license_url)+'" target="_blank" rel="noopener">License dekho</a>' : '')
+        + '</p>'
+      : '<p style="margin-top:22px"><button class="chip-btn danger" id="reportBtn">Report copyright issue</button></p>')
     + '</div></div>'
     + '<section class="block"><div class="sec-head"><h2>More <em>Songs</em></h2><a href="#/songs">All songs →</a></div>'
-    + '<div class="grid">' + allSongs().filter(function(s){ return s.id!==song.id; }).slice(0,4).map(function(s){ return songCard(s, s.official?'Official':null); }).join('') + '</div></section>');
-  $('#reportBtn').addEventListener('click', function(){ openReportModal(song); });
+    + '<div class="grid">' + allSongs().filter(function(s){ return s.id!==song.id; }).slice(0,4).map(function(s){ return songCard(s, s.official?'Official':(s.jamendo?'Jamendo Free':null)); }).join('') + '</div></section>');
+  var reportBtn = $('#reportBtn');
+  if(reportBtn) reportBtn.addEventListener('click', function(){ openReportModal(song); });
 }
 
 function openModal(html){
@@ -3131,7 +3331,8 @@ setTimeout(function prewarm(i){
 }, 900);
 Promise.all([
   sb.auth.getSession().then(function(res){ state.user = res.data && res.data.session ? res.data.session.user : null; state.authReady = true; }).catch(function(){ state.authReady = true; }),
-  loadApproved()
+  loadApproved(),
+  loadJamendo(30).catch(function(){ return []; })
 ]).then(function(){
   return loadProfile();
 }).then(function(){
