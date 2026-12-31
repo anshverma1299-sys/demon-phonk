@@ -245,7 +245,7 @@ footer .fine{color:var(--dim);font-size:13px;margin-top:16px}
 'use strict';
 var SB_URL = 'https://juebbhxhwizpsanpyhjk.supabase.co';
 var SB_KEY = 'sb_publishable_OYOQllnWGrkvY6GQ7JGWlg_MPCg4Uoc';
-var ADMIN_EMAIL = 'anshverma1299@gmail.com';
+var ADMIN_EMAILS = ['anshverma1299@gmail.com', 'aman8795334@gmail.com'];
 var sb = window.supabase.createClient(SB_URL, SB_KEY);
 var audio = document.getElementById('audio');
 
@@ -273,7 +273,7 @@ function fmtTime(sec){ if(sec==null || isNaN(sec)) return '—'; sec=Math.round(
 function fmtSize(b){ if(!b) return '—'; if(b<1024) return b+' B'; if(b<1048576) return Math.round(b/1024)+' KB'; return (b/1048576).toFixed(1)+' MB'; }
 function fmtNum(n){ n=n||0; if(n>=1000000) return (n/1000000).toFixed(1)+'M'; if(n>=1000) return (n/1000).toFixed(1)+'K'; return String(n); }
 function fmtDate(d){ try{ return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return ''; } }
-function isAdmin(){ return !!(state.user && state.user.email && state.user.email.toLowerCase()===ADMIN_EMAIL); }
+function isAdmin(){ return isAdminEmail(state.user && state.user.email); }
 var toastTimer=null;
 function toast(msg){ var t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); },3400); }
 var ICONS = {
@@ -788,7 +788,7 @@ function authGuard(next){
   return false;
 }
 function pageSignup(){
-  if(state.user){ location.hash='#/dashboard'; return; }
+  if(state.user){ location.hash = isAdmin() ? '#/admin' : '#/dashboard'; return; }
   app('<div class="form-card"><h1>Create Account</h1><p class="sub">Free forever. Songs sirf admin daalta hai — aap har song free play aur download kar sakte hain.</p>'
     + '<div id="aMsg"></div>'
     + '<label class="f"><span>Display name</span><input type="text" id="suName" maxlength="60" autocomplete="name" placeholder="Your artist name"></label>'
@@ -815,7 +815,7 @@ function pageSignup(){
     });
   });
 }
-function isAdminEmail(email){ return (email||'').toLowerCase()===ADMIN_EMAIL; }
+function isAdminEmail(email){ return ADMIN_EMAILS.indexOf((email||'').trim().toLowerCase()) > -1; }
 function friendlyAuthError(err){
   var m = (err && err.message) || 'Something went wrong. Try again.';
   if(/already registered/i.test(m)) return 'This email is already registered. Please login instead.';
@@ -824,7 +824,7 @@ function friendlyAuthError(err){
   return m;
 }
 function pageLogin(){
-  if(state.user){ location.hash='#/dashboard'; return; }
+  if(state.user){ location.hash = isAdmin() ? '#/admin' : '#/dashboard'; return; }
   app('<div class="form-card"><h1>Welcome Back</h1><p class="sub">Admin login song upload karne ke liye hai. Baaki users bina login ke bhi har song free play aur download kar sakte hain.</p>'
     + '<div id="aMsg"></div>'
     + '<label class="f"><span>Email</span><input type="email" id="liEmail" autocomplete="email"></label>'
@@ -927,7 +927,7 @@ function pageUpload(){
   if(!isAdmin()){
     app('<div class="empty" style="margin-top:30px"><div style="color:var(--red);width:54px;height:54px;margin:0 auto 10px">'+ICONS.upload+'</div>'
       + '<h3>Sirf Admin Song Daal Sakta Hai</h3>'
-      + '<p>DEMON PHONK par song sirf admin (<b style="color:var(--text)">'+esc(ADMIN_EMAIL)+'</b>) upload kar sakta hai.<br>'
+      + '<p>DEMON PHONK par song sirf dono admin accounts (<b style="color:var(--text)">'+esc(ADMIN_EMAILS.join(' / '))+'</b>) upload kar sakte hain.<br>'
       + 'Baaki sab users sirf songs <b style="color:var(--text)">play</b> aur <b style="color:var(--text)">download</b> kar sakte hain — bilkul free, bina login ke bhi.</p>'
       + (state.user ? '<p style="margin-top:10px">Aap <b style="color:var(--text)">'+esc(state.user.email)+'</b> se login hain — ye admin account nahi hai, isliye upload band hai.</p>' : '')
       + '<a class="btn btn-red" href="#/songs">'+ICONS.music+' Songs Play / Download Karo</a>'
@@ -1284,7 +1284,7 @@ function renderAdmin(songs, users, reports, messages, dlRecords){
   else if(adminTab==='users'){
     body.innerHTML = users.length ? '<div class="rows">' + users.map(function(u){
       var count = songs.filter(function(s){ return s.user_id===u.id; }).length;
-      var isSelf = u.email && u.email.toLowerCase()===ADMIN_EMAIL;
+      var isSelf = isAdminEmail(u.email);
       return '<div class="row"><div class="grow"><div class="t">'+esc(u.display_name||'(no name)')
         + (isSelf?' <span class="status approved">Admin</span>':'')
         + (u.is_suspended?' <span class="status rejected">Suspended</span>':'')+'</div>'
