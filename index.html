@@ -564,7 +564,6 @@ section.block.cat-top{margin:14px 0 8px}
       <span class="lib-tile"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.8 5c2 0 3.4 1.1 4.2 2.3h4C14.8 6.1 16.2 5 18.2 5c3.5 0 5.4 3.6 3.8 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></span>
       <span><span class="lt">Liked Songs</span><br><span class="ls" id="likedCount">Playlist</span></span>
     </a>
-    <div id="sideCats"></div>
     <div class="lang-bar" data-no-i18n>
       <div class="lang-seg" role="group" aria-label="भाषा चुनें / Choose language">
         <button type="button" data-lang="hi" aria-pressed="true">हिंदी</button>
@@ -1327,14 +1326,6 @@ new MutationObserver(function(mutations){
 }).observe(document.body, { childList: true, subtree: true, characterData: true });
 setLang('hi', false);
 
-function categoryChipsHTML(){
-  return '<div class="cat-grid">' + CATEGORIES.map(function(cat){
-    var count = allSongs().filter(function(s){ return songInCategory(s, cat); }).length;
-    return '<a class="cat-chip" href="#/category/' + encodeURIComponent(cat) + '">'
-      + '<span class="cat-name">' + ICONS.music + '<span data-no-i18n>' + esc(cat) + '</span></span>'
-      + '<span class="cat-count">' + count + (count === 1 ? ' song' : ' songs') + '</span></a>';
-  }).join('') + '</div>';
-}
 function coverHTML(song){
   if(song.cover_url) return '<img src="'+esc(song.cover_url)+'" alt="'+esc(song.title)+' cover" loading="lazy">';
   return '<div class="ph" aria-hidden="true">'+esc((song.title||'?').charAt(0).toUpperCase())+'</div>';
@@ -1789,13 +1780,6 @@ function renderHeader(route){
   document.querySelectorAll('#bottomnav a').forEach(function(a){
     a.classList.toggle('active', a.getAttribute('data-bnav') === route);
   });
-  var sc = $('#sideCats');
-  if(sc) sc.innerHTML = CATEGORIES.map(function(cat){
-    var count = allSongs().filter(function(x){ return songInCategory(x, cat); }).length;
-    return '<a class="lib-item" href="#/category/' + encodeURIComponent(cat) + '">'
-      + '<span class="lib-tile">' + ICONS.music + '</span>'
-      + '<span><span class="lt" data-no-i18n>' + esc(cat) + '</span><br><span class="ls">' + count + (count===1?' song':' songs') + '</span></span></a>';
-  }).join('');
   var h = $('#hauth');
   if(state.user){
     var name = (state.profile && state.profile.display_name) || state.user.email || '?';
@@ -1912,12 +1896,7 @@ function pageHome(){
   var hour = new Date().getHours();
   var greet = hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Good evening');
   var quick = OFFICIAL.concat(latest).slice(0,6);
-  var html = '<section class="block cat-top"><div class="sec-head"><h2>Browse Categories</h2></div>'
-    + categoryChipsHTML() + '</section>'
-    + '<div class="greet">'
-    + '<div class="chip-row"><a class="pill active" href="#/">All</a>'
-    + CATEGORIES.slice(0,4).map(function(c){ return '<a class="pill" href="#/category/'+encodeURIComponent(c)+'" data-no-i18n>'+esc(c)+'</a>'; }).join('')
-    + '</div>'
+  var html = '<div class="greet">'
     + '<h1>'+greet+'</h1>'
     + '<div class="quick-grid">' + quick.map(function(song){
         return '<button class="quick" data-play="'+esc(song.id)+'"><span class="qthumb">'+coverHTML(song)+'</span>'
@@ -1973,48 +1952,27 @@ function pageLiked(){
 
 function pageSongs(){
   state.pageList = allSongs();
-  var genres = ['All Genres'].concat(CATEGORIES).concat(GENRES.filter(function(g){ return CATEGORIES.indexOf(g) < 0; }));
   app('<div class="page-head"><h1>All <span style="color:var(--red)">Songs</span></h1>'
     + '<p>Every approved song is free to play and download — no login needed.</p></div>'
     + '<div class="toolbar"><input type="search" class="search" id="q" placeholder="Search title or artist…" aria-label="Search songs" value="' + esc(state.searchQuery || '') + '">'
-    + '<select id="genreSel" aria-label="Filter by genre">' + genres.map(function(g){ return '<option value="'+esc(g)+'">'+esc(g)+'</option>'; }).join('') + '</select></div>'
-    + '<div style="margin-bottom:18px">' + categoryChipsHTML() + '</div>'
+    + '</div>'
     + '<div id="songGrid"></div>');
   function render(){
     var q = $('#q').value.trim().toLowerCase();
-    var g = $('#genreSel').value;
     var list = allSongs().filter(function(s){
       var okQ = !q || s.title.toLowerCase().indexOf(q)>-1 || s.artist.toLowerCase().indexOf(q)>-1;
-      var okG = g==='All Genres' || songInCategory(s, g) || s.genre===g;
-      return okQ && okG;
+      return okQ;
     });
     state.pageList = list;
     $('#songGrid').innerHTML = list.length
       ? '<div class="grid">' + list.map(function(s){ return songCard(s, s.official?'Official':(s.featured?'Featured':null)); }).join('') + '</div>'
-      : '<div class="empty"><h3>No songs found</h3><p>Try a different search or genre.</p></div>';
+      : '<div class="empty"><h3>No songs found</h3><p>Try a different search.</p></div>';
   }
   $('#q').addEventListener('input', render);
-  $('#genreSel').addEventListener('change', render);
   render();
 }
 
-function pageCategory(cat){
-  if(CATEGORIES.indexOf(cat) < 0){ pageSongs(); return; }
-  var list = allSongs().filter(function(s){ return songInCategory(s, cat); });
-  state.pageList = list;
-  var html = '<div class="page-head"><h1 data-no-i18n>' + esc(cat) + '</h1>'
-    + '<p>Is category ke sab songs yahan hain.</p></div>'
-    + '<div style="margin-bottom:18px">' + categoryChipsHTML() + '</div>';
-  if(list.length){
-    html += '<div class="grid">' + list.map(function(s){ return songCard(s, s.official ? 'Official' : (s.featured ? 'Featured' : null)); }).join('') + '</div>';
-  } else {
-    html += '<div class="empty"><h3>Is category me abhi koi song nahi hai</h3>'
-      + '<p>Naye songs sirf admin daalta hai. Jald is category me bhi song aayega.</p>'
-      + (isAdmin() ? '<a class="btn btn-red" href="#/upload">Upload Song (Admin)</a>' : '<a class="btn btn-red" href="#/songs">All Songs Suno</a>')
-      + '</div>';
-  }
-  app(html);
-}
+function pageCategory(cat){ pageSongs(); }
 function pageTrending(){
   var ranked = state.approved.slice().sort(function(a,b){
     return ((b.downloads||0)*2 + (b.plays||0)) - ((a.downloads||0)*2 + (a.plays||0));
@@ -2046,7 +2004,6 @@ function pageSong(id){
     + (song.official ? '<span class="badge red">Official</span>' : (song.featured ? '<span class="badge">Featured</span>' : ''))
     + '</div><div>'
     + '<h1 data-no-i18n>'+esc(song.title)+'</h1><div class="artist" data-no-i18n>'+esc(song.artist)+'</div>'
-    + '<div class="cat-row">' + songCategories(song).filter(function(c){ return CATEGORIES.indexOf(c) > -1; }).map(function(c){ return '<a href="#/category/' + encodeURIComponent(c) + '" data-no-i18n>' + esc(c) + '</a>'; }).join('') + '</div>'
     + '<div class="stats">'
     + '<div class="stat"><b>'+fmtTime(song.duration_seconds)+'</b><span>Duration</span></div>'
     + '<div class="stat"><b>'+fmtSize(song.file_size_bytes)+'</b><span>File size</span></div>'
@@ -2366,7 +2323,7 @@ function pageUpload(){
     + '<div id="uMsg"></div>'
     + '<label class="f"><span>Song title *</span><input type="text" id="uTitle" maxlength="120"></label>'
     + '<label class="f"><span>Artist name *</span><input type="text" id="uArtist" maxlength="120" value="'+esc((state.profile&&state.profile.display_name)||'')+'"></label>'
-    + '<label class="f"><span>Category / Genre</span><select id="uGenre">' + GENRES.map(function(g){ return '<option value="'+esc(g)+'">'+esc(g)+'</option>'; }).join('') + '</select></label>'
+    + '<label class="f"><span>Genre</span><select id="uGenre">' + GENRES.map(function(g){ return '<option value="'+esc(g)+'">'+esc(g)+'</option>'; }).join('') + '</select></label>'
     + '<label class="f"><span>Description</span><textarea id="uDesc" maxlength="2000" placeholder="Tell listeners about this track…"></textarea></label>'
     + '<label class="f"><span>Audio file (MP3 / WAV) *</span><input type="file" id="uAudio" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav"><span class="hint">Max 50 MB. Validated on the server too.</span></label>'
     + '<label class="f"><span>Cover image (JPG / PNG / WebP)</span><input type="file" id="uCover" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><span class="hint">Square image looks best. Max 5 MB.</span></label>'
@@ -2545,7 +2502,7 @@ function openEditSongModal(song, refresh){
   openModal('<h2>Edit Song</h2><div id="eMsg"></div>'
     + '<label class="f"><span>Title</span><input type="text" id="eTitle" maxlength="120" value="'+esc(song.title)+'"></label>'
     + '<label class="f"><span>Artist</span><input type="text" id="eArtist" maxlength="120" value="'+esc(song.artist)+'"></label>'
-    + '<label class="f"><span>Category / Genre</span><select id="eGenre">' + GENRES.map(function(g){ return '<option value="'+esc(g)+'"'+(g===song.genre?' selected':'')+'>'+esc(g)+'</option>'; }).join('') + '</select></label>'
+    + '<label class="f"><span>Genre</span><select id="eGenre">' + GENRES.map(function(g){ return '<option value="'+esc(g)+'"'+(g===song.genre?' selected':'')+'>'+esc(g)+'</option>'; }).join('') + '</select></label>'
     + '<label class="f"><span>Description</span><textarea id="eDesc" maxlength="2000">'+esc(song.description||'')+'</textarea></label>'
     + '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-red" id="eSave">Save Changes</button>'
     + '<button class="btn btn-ghost" id="eCancel">Cancel</button></div>');
