@@ -406,23 +406,10 @@ header{position:sticky;top:0;z-index:55;background:rgba(18,18,18,.88);backdrop-f
 .hauth .btn-ghost:hover{color:#fff;background:none;transform:scale(1.03)}
 .mobile-only{display:none}
 main{padding-bottom:calc(var(--player-h) + 40px)}
-.greet{background:linear-gradient(180deg,#4a0503 0%,rgba(18,18,18,0) 100%);margin:0 -22px;padding:8px 22px 4px}
-.greet h1{font-size:clamp(28px,5vw,40px);margin:6px 0 4px}
-.greet-sub{color:#e8d9d8;font-size:15.5px;font-weight:600;margin:0 0 16px;max-width:640px}
 .chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .chip-row .pill{background:#2a2a2a;border:none;color:#fff;min-height:36px;padding:7px 14px;font-size:14px;font-weight:700}
 .chip-row .pill:hover{background:#3a3a3a}
 .chip-row .pill.active{background:#fff;color:#000}
-.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}
-@media(min-width:1100px){.quick-grid{grid-template-columns:repeat(3,1fr)}}
-.quick{display:flex;align-items:center;gap:0;background:rgba(255,255,255,.09);border-radius:6px;overflow:hidden;min-height:56px;cursor:pointer;position:relative;text-align:left;width:100%}
-.quick:hover{background:rgba(255,255,255,.16)}
-.quick .qthumb{width:56px;height:56px;flex:none;position:relative;background:linear-gradient(145deg,#1c0505,#0d0d0f)}
-.quick .qthumb img{width:100%;height:100%;object-fit:cover}
-.quick .qthumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-weight:700;color:var(--red);font-size:22px}
-.quick .qt{font-weight:800;padding:6px 12px;line-height:1.2;font-size:15px}
-.quick .qplay{margin-left:auto;margin-right:10px;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.5)}
-.quick .qplay svg{width:17px;height:17px}
 section.block{margin:26px 0}
 .sec-head h2{font-size:clamp(21px,4vw,26px)}
 .sec-head h2 em{color:#fff}
@@ -551,7 +538,7 @@ input[type=text],input[type=email],input[type=password],select,textarea{backgrou
   .mobile-only{display:flex}
   .home-circle{display:none}
   .wrap{padding:0 16px}
-  .greet,.detail{margin:0 -16px;padding-left:16px;padding-right:16px}
+  .detail{margin:0 -16px;padding-left:16px;padding-right:16px}
   .hbar{flex-wrap:wrap}
   .hbar .logo{order:1}
   .hbar .apk-btn{order:2;margin-left:auto}
@@ -575,8 +562,6 @@ input[type=text],input[type=email],input[type=password],select,textarea{backgrou
   main{padding-bottom:calc(var(--player-h) + 110px)}
   #toast{bottom:calc(var(--player-h) + 84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .row .dur{display:none}
-  .quick-grid{grid-template-columns:repeat(2,1fr)}
-  .quick .qt{font-size:13.5px}
 }
 @media(max-width:420px){.logo .name{font-size:16px}.hauth .btn{padding:7px 12px;font-size:13.5px}}
 
@@ -2381,21 +2366,9 @@ function pageHome(keepScroll){
   var list = allSongs();
   var liked = list.filter(function(s){ return state.liked[s.id]; });
   state.pageList = list;
-  var hour = new Date().getHours();
-  var greet = hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Good evening');
-  var quick = list.slice(0,6);
-  var html = '<div class="greet">'
-    + '<h1>'+greet+'</h1>'
-    + '<p class="greet-sub">SONIQ par har type ke gaane — Hindi, Bhojpuri, English, Punjabi, Phonk sab ek jagah, bilkul free. Jamendo ke free gaane bhi jude hain.</p>'
-    + '<div class="quick-grid">' + quick.map(function(song){
-        return '<button class="quick" data-play="'+esc(song.id)+'"><span class="qthumb">'+coverHTML(song)+'</span>'
-          + '<span class="qt" data-no-i18n>'+esc(song.title)+'</span>'
-          + '<span class="qplay">'+(state.currentId===song.id && !audio.paused ? ICONS.pause : ICONS.play)+'</span></button>';
-      }).join('') + '</div>'
-    + '</div>';
   /* Song List: sare song ek hi Spotify-style list me.
      Naya upload approve hote hi apne aap is list me aa jata hai. */
-  html += '<section class="playlist">' + songListActionsHTML()
+  var html = '<section class="playlist">' + songListActionsHTML()
     + '<div class="rows">' + list.map(function(s,i){ return songRow(s, i+1); }).join('') + '</div>'
     + jamendoNoteHTML() + '</section>';
   html += '<section class="artist-banner"><h2>Apna Song SONIQ Par Dalo</h2>'
