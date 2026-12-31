@@ -525,15 +525,6 @@ input[type=text],input[type=email],input[type=password],select,textarea{backgrou
 section.block.cat-top{margin:14px 0 8px}
 /* ===== Song List — Spotify-style playlist, sare uploaded song ek hi list me ===== */
 .playlist{margin:22px 0 8px}
-.playlist-head{display:flex;gap:20px;align-items:flex-end;background:linear-gradient(180deg,#6d0703 0%,rgba(18,18,18,0) 100%);margin:0 -22px;padding:22px 22px 18px;border-radius:0}
-.playlist-cover{width:168px;height:168px;border-radius:10px;overflow:hidden;flex:none;box-shadow:0 20px 52px rgba(0,0,0,.65);background:linear-gradient(145deg,#5b0a06,#e10600);display:flex;align-items:center;justify-content:center}
-.playlist-cover img{width:100%;height:100%;object-fit:cover}
-.playlist-meta{min-width:0;padding-bottom:4px}
-.playlist-meta .pl-kind{font-size:13px;font-weight:700;color:#e8e8e8}
-.playlist-meta h1,.playlist-meta h2{font-size:clamp(36px,8vw,64px);font-weight:900;line-height:1.02;margin:4px 0 8px}
-.playlist-meta .pl-desc{color:rgba(255,255,255,.82);font-size:14.5px;max-width:560px}
-.playlist-meta .pl-count{color:#fff;font-weight:700;font-size:14px;margin-top:8px}
-.playlist-meta .pl-count span{color:rgba(255,255,255,.75);font-weight:500}
 .playlist-actions{display:flex;align-items:center;gap:14px;padding:16px 2px 10px}
 .pl-play{width:58px;height:58px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(225,6,0,.5);flex:none;transition:transform .12s,background .15s}
 .pl-play:hover{background:#f10a02;transform:scale(1.05)}
@@ -547,13 +538,9 @@ section.block.cat-top{margin:14px 0 8px}
 .track-head .th-title{flex:1;min-width:0}
 .track-head .th-dur{flex:none;padding-right:96px}
 @media(max-width:900px){
-  .playlist-head{margin:0 -16px;padding:18px 16px 14px;gap:14px}
-  .playlist-cover{width:118px;height:118px}
   .track-head .th-dur{padding-right:78px}
 }
 @media(max-width:420px){
-  .playlist-cover{width:96px;height:96px}
-  .playlist-meta h1,.playlist-meta h2{font-size:34px}
   .track-head{display:none}
 }
 /* ===== Paid artist upload (Spotify-style) ===== */
@@ -854,7 +841,6 @@ var I18N_ROWS = [
 ['Gaane','गाने','गाना','Songs'],
 ['Genre / Song Type — har type ka gana chalega','शैली / गाने का प्रकार — हर तरह का गाना चलेगा','शैली / गाना के प्रकार — हर तरह के गाना चली','Genre / Song Type — every type of song works'],
 ['Hindi, Bhojpuri, English, Punjabi, Phonk — tumhare gaane ka jo type hai, wahi chuno.','हिंदी, भोजपुरी, अंग्रेज़ी, पंजाबी, फोंक — तुम्हारे गाने का जो प्रकार है, वही चुनो।','हिंदी, भोजपुरी, अंग्रेज़ी, पंजाबी, फोंक — राउर गाना के जवन प्रकार बा, उहे चुना।','Hindi, Bhojpuri, English, Punjabi, Phonk — pick whatever type your song is.'],
-['Har type ke gaane — Hindi, Bhojpuri, English, Punjabi, Phonk sab isi ek Song List me hain. Naya song approve hote hi apne aap sabse upar aa jayega.','हर तरह के गाने — हिंदी, भोजपुरी, अंग्रेज़ी, पंजाबी, फोंक सब इसी एक गाना लिस्ट में हैं। नया गाना मंज़ूर होते ही अपने आप सबसे ऊपर आ जाएगा।','हर तरह के गाना — हिंदी, भोजपुरी, अंग्रेज़ी, पंजाबी, फोंक सब एही एक गाना लिस्ट में बा। नया गाना मंज़ूर होते अपने आप सबसे ऊपर आ जाई।','Every type of song — Hindi, Bhojpuri, English, Punjabi, Phonk, all in this one Song List. A new song appears right at the top as soon as it is approved.'],
 ['Play Song List','गाना लिस्ट चलाओ','गाना लिस्ट चलावा'],
 ['Shuffle play','शफ़ल करके चलाओ','शफ़ल करके चलावा'],
 ['Trending','ट्रेंडिंग','ट्रेंडिंग'],
@@ -2097,14 +2083,9 @@ function loading(){ $('#app').innerHTML = '<div class="spinner" aria-label="Load
 /* Song List — Spotify-style playlist. Sare song (official + jo bhi
    naya upload approve hoga) isi ek list me apne aap aa jate hain,
    kyunki list hamesha allSongs() se banti hai. */
-function fmtTotalTime(list){
-  var sec = 0;
-  list.forEach(function(s){ sec += (s.duration_seconds || 0); });
-  var m = Math.round(sec / 60);
-  if(m < 60) return m + ' min';
-  return Math.floor(m / 60) + ' hr ' + (m % 60) + ' min';
-}
-function songListHeadHTML(list, headingTag){
+/* Playlist header (cover + "Gaana List" title + description) hata diya
+   gaya hai — sirf play/shuffle/upload actions aur track rows dikhte hain. */
+function songListActionsHTML(){
   return '<div class="playlist-actions">'
     + '<button class="pl-play" id="plPlay" aria-label="Play Song List">' + ICONS.play + '</button>'
     + '<button class="pl-shuffle' + (state.shuffle ? ' on' : '') + '" id="plShuffle" aria-label="Shuffle play">' + ICONS.shuffle + '</button>'
@@ -2149,7 +2130,7 @@ function pageHome(){
     + '</div>';
   /* Song List: sare song ek hi Spotify-style list me.
      Naya upload approve hote hi apne aap is list me aa jata hai. */
-  html += '<section class="playlist">' + songListHeadHTML(list, 'h2')
+  html += '<section class="playlist">' + songListActionsHTML()
     + '<div class="rows">' + list.map(function(s,i){ return songRow(s, i+1); }).join('') + '</div></section>';
   html += '<section class="artist-banner"><h2>Apna Song SONIQ Par Dalo</h2>'
     + '<p>Artist ho? Har type ka gana chalega — Hindi, Bhojpuri, English, Punjabi, Phonk, jo bhi ho. Paisa dekar apna song upload karo, admin payment aur song check karke approve karega, phir tumhara song isi Song List me sabko dikhega, bilkul Spotify jaisa.</p>'
@@ -2185,7 +2166,7 @@ function pageSongs(){
   var all = allSongs();
   var current = all;
   state.pageList = all;
-  app('<section class="playlist">' + songListHeadHTML(all, 'h1')
+  app('<section class="playlist">' + songListActionsHTML()
     + '<div class="toolbar"><input type="search" class="search" id="q" placeholder="Search title or artist…" aria-label="Search songs" value="' + esc(state.searchQuery || '') + '">'
     + '</div>'
     + '<div id="songList"></div></section>');
