@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DEMON PHONK — Free Phonk Music Downloads</title>
-<meta name="description" content="DEMON PHONK — premium phonk music. Play and download free, upload your own phonk, get featured.">
+<meta name="description" content="DEMON PHONK — premium phonk music. Play and download every song free. Songs are uploaded only by the admin.">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -220,7 +220,7 @@ footer .fine{color:var(--dim);font-size:13px;margin-top:16px}
         <a href="#/privacy">Privacy Policy</a><a href="#/terms">Terms &amp; Copyright</a>
       </nav>
     </div>
-    <p class="fine">© 2026 DEMON PHONK. Every approved song is free to play and download. Upload only music you own or are authorized to distribute.</p>
+    <p class="fine">© 2026 DEMON PHONK. Sirf admin song upload kar sakta hai — baaki sab users ke liye har song free play aur free download hai.</p>
   </div>
 </footer>
 <div id="player" hidden>
@@ -593,9 +593,9 @@ function pageHome(){
     + '<div class="shade"></div><div class="inner">'
     + '<span class="tag">100% Free Downloads</span>'
     + '<h1>Feel The <em>Demon</em> Bass</h1>'
-    + '<p>Premium phonk, drift phonk and Brazilian phonk — play and download every approved song free, no login needed. Upload your own track and get featured.</p>'
+    + '<p>Premium phonk, drift phonk and Brazilian phonk — play and download every song free, no login needed. Naye songs sirf admin daalta hai.</p>'
     + '<div class="cta"><button class="btn btn-red" id="heroPlay">'+ICONS.play+' Play Official Songs</button>'
-    + '<a class="btn" href="#/upload">'+ICONS.upload+' Upload Your Phonk</a></div>'
+    + (isAdmin() ? '<a class="btn" href="#/upload">'+ICONS.upload+' Upload Song (Admin)</a>' : '<a class="btn" href="#/songs">'+ICONS.music+' All Songs</a>') + '</div>'
     + '</div></div>';
   html += '<section class="block"><div class="sec-head"><h2>Official <em>DEMON PHONK</em></h2><a href="#/songs">All songs →</a></div>'
     + '<div class="grid">' + OFFICIAL.map(function(s){ return songCard(s,'Official'); }).join('') + '</div></section>';
@@ -607,13 +607,13 @@ function pageHome(){
   if(latest.length){
     html += '<div class="rows">' + latest.map(function(s){ return songRow(s); }).join('') + '</div>';
   } else {
-    html += '<div class="empty"><h3>Your track could be first</h3><p>No community songs approved yet. Upload your phonk — after admin approval it goes live here, free for everyone.</p>'
-      + '<a class="btn btn-red" href="#/upload">Upload Music</a></div>';
+    html += '<div class="empty"><h3>Naye songs jald aa rahe hain</h3><p>Sirf admin naye songs upload karta hai. Tab tak official DEMON PHONK tracks free play aur download karo.</p>'
+      + (isAdmin() ? '<a class="btn btn-red" href="#/upload">Upload Song (Admin)</a>' : '<a class="btn btn-red" href="#/songs">All Songs Suno</a>') + '</div>';
   }
   html += '</section>';
-  html += '<section class="block"><div class="empty"><h3>Are you a phonk producer?</h3>'
-    + '<p>Create a free account, upload MP3/WAV with cover art, and reach every DEMON PHONK listener. Every song is reviewed by the admin before it goes public.</p>'
-    + '<a class="btn btn-red" href="#/signup">Create Free Account</a></div></section>';
+  html += '<section class="block"><div class="empty"><h3>Sirf Admin Song Daal Sakta Hai</h3>'
+    + '<p>DEMON PHONK par songs sirf admin upload karta hai. Baaki sab users har song bilkul free <b>play</b> aur <b>download</b> kar sakte hain — login ki bhi zaroorat nahi.</p>'
+    + (isAdmin() ? '<a class="btn btn-red" href="#/upload">Upload Song (Admin)</a>' : '<a class="btn btn-red" href="#/songs">Songs Play / Download Karo</a>') + '</div></section>';
   app(html);
   $('#heroPlay').addEventListener('click', function(){ state.currentId=null; playSong(OFFICIAL[0], OFFICIAL); });
 }
@@ -651,7 +651,7 @@ function pageTrending(){
   var list = ranked.length ? ranked : OFFICIAL;
   state.pageList = list;
   app('<div class="page-head"><h1>Trending <span style="color:var(--red)">Now</span></h1>'
-    + '<p>' + (ranked.length ? 'Ranked by real downloads and plays.' : 'Official DEMON PHONK tracks — community trending starts with the first approved uploads.') + '</p></div>'
+    + '<p>' + (ranked.length ? 'Ranked by real downloads and plays.' : 'Official DEMON PHONK tracks — naye songs sirf admin upload karta hai.') + '</p></div>'
     + '<div class="rows">' + list.map(function(s,i){ return songRow(s, i+1); }).join('') + '</div>');
 }
 
@@ -683,7 +683,7 @@ function pageSong(id){
     + '<div class="stat"><b>'+esc(song.genre||'Phonk')+'</b><span>Genre</span></div>'
     + '</div>'
     + (song.description ? '<p class="desc">'+esc(song.description)+'</p>' : '')
-    + '<p class="hint">Released '+fmtDate(song.created_at)+' · '+(song.official?'Official DEMON PHONK release':'Community upload, approved by admin')+'</p>'
+    + '<p class="hint">Released '+fmtDate(song.created_at)+' · '+(song.official?'Official DEMON PHONK release':'Uploaded by admin')+'</p>'
     + '<div class="cta"><button class="btn btn-red" data-play="'+esc(song.id)+'">'+(playing?ICONS.pause:ICONS.play)+' '+(playing?'Pause':'Play')+'</button>'
     + '<button class="btn" data-download="'+esc(song.id)+'">'+ICONS.download+' Download Free</button>'
     + '<button class="btn btn-ghost" data-share="'+esc(song.id)+'">'+ICONS.share+' Share</button></div>'
@@ -734,9 +734,9 @@ function pageAbout(){
   app('<div class="prose"><h1>About <span style="color:var(--red)">DEMON PHONK</span></h1>'
     + '<p>DEMON PHONK is a free phonk music platform — premium black-and-red home for phonk, drift phonk and Brazilian phonk. Every approved song can be played and downloaded 100% free, without login.</p>'
     + '<h2>For listeners</h2><p>Browse All Songs, Trending and Latest, hit play, and download the MP3/WAV free. Official DEMON PHONK tracks — DEMON MODE, Raat Jawaan and Turn It Up — are always available.</p>'
-    + '<h2>For producers</h2><p>Create a free account and upload your own MP3/WAV with cover art. Every submission is reviewed by the admin; approved songs go public for everyone, and the best get featured on the homepage.</p>'
-    + '<h2>Copyright</h2><p>Upload only music you own or are authorized to distribute. Copyright owners can report any song from its page, and infringing uploads are removed.</p>'
-    + '<p><a class="btn btn-red" href="#/upload">Upload Your Phonk</a></p></div>');
+    + '<h2>Sirf admin song daalta hai</h2><p>DEMON PHONK par songs sirf admin upload kar sakta hai. Baaki sab users sirf songs play aur download kar sakte hain, bilkul free.</p>'
+    + '<h2>Copyright</h2><p>Admin sirf wahi music upload karta hai jiske rights uske paas hain ya jo distribute karne ki permission hai. Copyright owners kisi bhi song page se report kar sakte hain, aur infringing songs hata diye jate hain.</p>'
+    + '<p><a class="btn btn-red" href="#/songs">All Songs Suno</a></p></div>');
 }
 function pageContact(){
   app('<div class="form-card"><h1>Contact</h1><p class="sub">Questions, business, or takedown help — send a message and the admin will read it.</p>'
@@ -764,16 +764,16 @@ function pagePrivacy(){
   app('<div class="prose"><h1>Privacy Policy</h1>'
     + '<p>DEMON PHONK collects only what the platform needs to work.</p>'
     + '<h2>What we store</h2><ul><li>Account email, display name and optional avatar (via Supabase Auth).</li>'
-    + '<li>Songs you upload: audio, cover, title, artist, genre and description.</li>'
+    + '<li>Songs sirf admin upload karta hai: audio, cover, title, artist, genre aur description.</li>'
     + '<li>Play and download counters per song, and download records (song + time) for statistics.</li>'
     + '<li>Contact messages and copyright reports you submit.</li></ul>'
     + '<h2>What we do not do</h2><p>We do not sell your data. Passwords are handled by Supabase Auth and are never visible to the admin or stored in plain text. Listening and downloading approved songs needs no account.</p>'
-    + '<h2>Your control</h2><p>You can edit your profile and pending uploads from your dashboard. To delete your account and data, contact us through the Contact page.</p></div>');
+    + '<h2>Your control</h2><p>You can edit your profile from your dashboard. To delete your account and data, contact us through the Contact page.</p></div>');
 }
 function pageTerms(){
   app('<div class="prose"><h1>Terms &amp; Copyright Policy</h1>'
-    + '<h2>Uploads</h2><p>By uploading, you confirm you own the music or are fully authorized to distribute it, and you grant DEMON PHONK permission to host, stream and offer it as a free download. Uploads that infringe copyright, impersonate others, or contain abusive content will be rejected or removed, and accounts may be suspended.</p>'
-    + '<h2>Approval</h2><p>Every user submission starts as Pending and is reviewed by the admin. Only approved songs are publicly visible. The admin may approve, reject, edit, feature or delete any submission.</p>'
+    + '<h2>Uploads — sirf admin</h2><p>DEMON PHONK par songs sirf admin upload kar sakta hai; baaki users sirf play aur download kar sakte hain. Admin sirf wahi music upload karta hai jo uska apna hai ya jise distribute karne ki use permission hai.</p>'
+    + '<h2>Admin control</h2><p>Admin kisi bhi song ko publish, feature, edit ya delete kar sakta hai. Sirf published songs hi public ko dikhte hain.</p>'
     + '<h2>Downloads</h2><p>Approved songs are free to download for personal listening. Downloading does not transfer copyright or commercial rights unless the rights holder says so.</p>'
     + '<h2>Copyright complaints</h2><p>Rights holders can file a report from any song page ("Report copyright issue") with proof of ownership. Valid complaints lead to removal of the song and possible suspension of the uploader.</p>'
     + '<h2>Accounts</h2><p>Keep your password secure. You are responsible for activity on your account.</p></div>');
@@ -789,7 +789,7 @@ function authGuard(next){
 }
 function pageSignup(){
   if(state.user){ location.hash='#/dashboard'; return; }
-  app('<div class="form-card"><h1>Create Account</h1><p class="sub">Free forever. Upload your phonk, track downloads, get featured.</p>'
+  app('<div class="form-card"><h1>Create Account</h1><p class="sub">Free forever. Songs sirf admin daalta hai — aap har song free play aur download kar sakte hain.</p>'
     + '<div id="aMsg"></div>'
     + '<label class="f"><span>Display name</span><input type="text" id="suName" maxlength="60" autocomplete="name" placeholder="Your artist name"></label>'
     + '<label class="f"><span>Email</span><input type="email" id="suEmail" autocomplete="email"></label>'
@@ -825,7 +825,7 @@ function friendlyAuthError(err){
 }
 function pageLogin(){
   if(state.user){ location.hash='#/dashboard'; return; }
-  app('<div class="form-card"><h1>Welcome Back</h1><p class="sub">Login to upload music and manage your songs.</p>'
+  app('<div class="form-card"><h1>Welcome Back</h1><p class="sub">Admin login song upload karne ke liye hai. Baaki users bina login ke bhi har song free play aur download kar sakte hain.</p>'
     + '<div id="aMsg"></div>'
     + '<label class="f"><span>Email</span><input type="email" id="liEmail" autocomplete="email"></label>'
     + '<label class="f"><span>Password</span><input type="password" id="liPass" autocomplete="current-password"></label>'
@@ -924,13 +924,23 @@ function audioDuration(file){
   });
 }
 function pageUpload(){
-  if(!authGuard()) return;
+  if(!isAdmin()){
+    app('<div class="empty" style="margin-top:30px"><div style="color:var(--red);width:54px;height:54px;margin:0 auto 10px">'+ICONS.upload+'</div>'
+      + '<h3>Sirf Admin Song Daal Sakta Hai</h3>'
+      + '<p>DEMON PHONK par song sirf admin (<b style="color:var(--text)">'+esc(ADMIN_EMAIL)+'</b>) upload kar sakta hai.<br>'
+      + 'Baaki sab users sirf songs <b style="color:var(--text)">play</b> aur <b style="color:var(--text)">download</b> kar sakte hain — bilkul free, bina login ke bhi.</p>'
+      + (state.user ? '<p style="margin-top:10px">Aap <b style="color:var(--text)">'+esc(state.user.email)+'</b> se login hain — ye admin account nahi hai, isliye upload band hai.</p>' : '')
+      + '<a class="btn btn-red" href="#/songs">'+ICONS.music+' Songs Play / Download Karo</a>'
+      + (state.user ? '' : ' <a class="btn" href="#/login">Admin Login</a>')
+      + '</div>');
+    return;
+  }
   if(state.profile && state.profile.is_suspended){
     app('<div class="empty" style="margin-top:30px"><h3>Account suspended</h3><p>Your account is suspended and cannot upload. Contact the admin through the Contact page.</p><a class="btn" href="#/contact">Contact</a></div>');
     return;
   }
-  app('<div class="form-card wide"><h1>Upload Your <span style="color:var(--red)">Phonk</span></h1>'
-    + '<p class="sub">MP3 or WAV up to 50 MB. Your song goes to the admin for review — approved songs become free for everyone.</p>'
+  app('<div class="form-card wide"><h1>Upload Song <span style="color:var(--red)">(Admin)</span></h1>'
+    + '<p class="sub">Admin upload — MP3 or WAV up to 50 MB. Publish karte hi song sabke liye free play aur download ho jayega.</p>'
     + '<div id="uMsg"></div>'
     + '<label class="f"><span>Song title *</span><input type="text" id="uTitle" maxlength="120"></label>'
     + '<label class="f"><span>Artist name *</span><input type="text" id="uArtist" maxlength="120" value="'+esc((state.profile&&state.profile.display_name)||'')+'"></label>'
@@ -938,11 +948,12 @@ function pageUpload(){
     + '<label class="f"><span>Description</span><textarea id="uDesc" maxlength="2000" placeholder="Tell listeners about this track…"></textarea></label>'
     + '<label class="f"><span>Audio file (MP3 / WAV) *</span><input type="file" id="uAudio" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav"><span class="hint">Max 50 MB. Validated on the server too.</span></label>'
     + '<label class="f"><span>Cover image (JPG / PNG / WebP)</span><input type="file" id="uCover" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><span class="hint">Square image looks best. Max 5 MB.</span></label>'
-    + (isAdmin() ? '<label class="check"><input type="checkbox" id="uPublishNow"> Publish immediately (admin — skip pending review)</label>' : '')
+    + '<label class="check"><input type="checkbox" id="uPublishNow" checked> Publish immediately (song seedha live hoga)</label>'
     + '<label class="check"><input type="checkbox" id="uRights"> I own this music or am authorized to distribute it, and I agree to the <a href="#/terms" style="color:var(--red);font-weight:800">&nbsp;Terms &amp; Copyright Policy</a>.</label>'
     + '<div id="uProgressWrap" hidden><div class="progress"><i id="uProgress"></i></div><p class="hint" id="uProgressText">Uploading… 0%</p></div>'
     + '<button class="btn btn-red" id="uBtn" style="width:100%;margin-top:8px">'+ICONS.upload+' Upload Song</button></div>');
   $('#uBtn').addEventListener('click', function(){
+    if(!isAdmin()){ $('#uMsg').innerHTML='<div class="form-err">Sirf admin song upload kar sakta hai.</div>'; return; }
     var title=$('#uTitle').value.trim(), artist=$('#uArtist').value.trim();
     var audioFile=$('#uAudio').files[0], coverFile=$('#uCover').files[0];
     function err(m){ $('#uMsg').innerHTML='<div class="form-err">'+esc(m)+'</div>'; window.scrollTo(0,0); }
@@ -1022,7 +1033,7 @@ function pageDashboard(){
       + '<div style="flex:1;min-width:200px"><div style="font-weight:800;font-size:19px">'+esc(p.display_name||'No display name yet')+'</div>'
       + '<div style="color:var(--muted);font-size:14px">Member since '+fmtDate(p.created_at||state.user.created_at)+'</div></div>'
       + '<button class="btn" id="editProfileBtn">Edit Profile</button>'
-      + '<a class="btn btn-red" href="#/upload">'+ICONS.upload+' Upload Song</a></div>'
+      + (isAdmin() ? '<a class="btn btn-red" href="#/upload">'+ICONS.upload+' Upload Song (Admin)</a>' : '<a class="btn btn-red" href="#/songs">'+ICONS.music+' All Songs</a>') + '</div>'
       + '<div class="stat-grid">'
       + '<div class="stat"><b>'+mine.length+'</b><span>My uploads</span></div>'
       + '<div class="stat"><b>'+approvedCount+'</b><span>Approved live</span></div>'
@@ -1030,7 +1041,9 @@ function pageDashboard(){
       + '<div class="stat"><b>'+fmtNum(totalPlays)+'</b><span>Total plays</span></div></div>'
       + '<div class="sec-head"><h2>My <em>Songs</em></h2></div>';
     if(!mine.length){
-      html += '<div class="empty"><h3>No uploads yet</h3><p>Upload your first phonk track. After admin approval it goes live free for everyone.</p><a class="btn btn-red" href="#/upload">Upload Music</a></div>';
+      html += isAdmin()
+        ? '<div class="empty"><h3>No uploads yet</h3><p>Admin, apna pehla song upload karo — publish karte hi sabke liye free live ho jayega.</p><a class="btn btn-red" href="#/upload">Upload Song</a></div>'
+        : '<div class="empty"><h3>Sirf Admin Song Daal Sakta Hai</h3><p>Aap songs sirf play aur download kar sakte hain — bilkul free.</p><a class="btn btn-red" href="#/songs">Songs Play / Download Karo</a></div>';
     } else {
       html += '<div class="rows">' + mine.map(function(s){
         return '<div class="row"><div class="thumb">'+coverHTML(s)+'</div>'
@@ -1042,7 +1055,7 @@ function pageDashboard(){
           + '<div class="row-actions">'
           + (s.status==='approved' ? '<a class="chip-btn" href="#/song/'+encodeURIComponent(s.id)+'">View public page</a>' : '')
           + (s.status==='pending' ? '<button class="chip-btn" data-edit="'+esc(s.id)+'">Edit</button><button class="chip-btn danger" data-del="'+esc(s.id)+'">Delete</button>' : '')
-          + (s.status==='rejected' ? '<span class="s">Rejected by admin. Upload a corrected version as a new song.</span>' : '')
+          + (s.status==='rejected' ? '<span class="s">Rejected by admin.</span>' : '')
           + '</div></div>';
       }).join('') + '</div>';
     }
