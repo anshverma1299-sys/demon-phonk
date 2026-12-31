@@ -1050,8 +1050,32 @@ html.settings-route .hsearch,html.settings-route .bell-btn,html.settings-route .
 }
 /* ===== Home pull-to-refresh — upar se neeche kheenchne par
    purple refresh circle aata hai, chhodne par home fresh load hota hai.
-   Browser ka apna pull-refresh home par band, taaki do circle na aayein. ===== */
+   Browser ka apna pull-refresh home par band, taaki do circle na aayein.
+   Poora page (hero samet) ungli ke saath neeche scroll hota hai, aur
+   normal upar-swipe wala scroll kabhi rukta nahi. ===== */
 html.ptr-home,html.ptr-home body{overscroll-behavior-y:contain}
+body{overflow-y:visible}
+.soniq-hero,.soniq-hero img.bg,.cat-tile{touch-action:pan-y}
+.soniq-hero img.bg{-webkit-user-drag:none;user-select:none}
+.content{will-change:transform}
+/* Category tiles phone par kate nahi — 7 ke 7 screen ke andar fit */
+.cat-tiles{grid-template-columns:repeat(7,minmax(0,1fr))}
+.cat-tile{min-width:0}
+.cat-tile>span:last-child{max-width:100%;overflow-wrap:break-word}
+/* Home ke upar wale kone me APK download — phone par bell ke right me
+   chhota purple APK button. App ke andar ye khud hide ho jata hai. */
+@media(max-width:430px){
+  html.ptr-home .hbar .apk-btn{display:inline-flex;order:3;min-height:42px;padding:8px 13px;gap:5px}
+  html.ptr-home .hbar .apk-btn .apk-main{font-size:14px;letter-spacing:.05em}
+  html.ptr-home .hbar .apk-btn svg{width:17px;height:17px}
+}
+@media(max-width:380px){
+  html.ptr-home .logo img{width:44px;height:44px}
+  html.ptr-home .logo .name{font-size:22px}
+  html.ptr-home .logo .tagline{font-size:10.5px}
+  html.ptr-home .bell-btn{width:38px;height:38px}
+  html.ptr-home .hbar .apk-btn{padding:8px 11px}
+}
 #pullRefresh{position:fixed;top:0;left:50%;z-index:120;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#2a0a4a,#160722);border:2px solid rgba(216,180,254,.75);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 22px rgba(176,38,255,.5);color:#e9d5ff;opacity:0;pointer-events:none;transform:translate(-50%,-76px);will-change:transform,opacity}
 #pullRefresh.animate{transition:transform .28s ease,opacity .28s ease,background .2s ease}
 #pullRefresh.ready,#pullRefresh.refreshing{background:linear-gradient(145deg,#b026ff,#7c3aed);color:#fff;border-color:#f0abfc}
@@ -1135,7 +1159,7 @@ html.ptr-home,html.ptr-home body{overscroll-behavior-y:contain}
       </div>
       <a class="apk-btn mobile-only" href="https://anshverma1299-sys.github.io/demon-phonk/DEMON-PHONK.apk" download rel="noopener" aria-label="Download SONIQ Android app APK">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
-        <span class="apk-main">Download APK</span>
+        <span class="apk-main" data-no-i18n>APK</span>
       </a>
       <a class="bell-btn" href="#/latest" aria-label="Latest songs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="dot" aria-hidden="true"></span></a>
       <a class="settings-btn" id="settingsBtn" href="#/settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
@@ -2349,6 +2373,14 @@ function ptrSet(pull, animate){
   el.classList.toggle('ready', pull >= PTR_THRESHOLD && !ptr.refreshing);
   var arrow = el.querySelector('.ptr-arrow');
   if(arrow && !ptr.refreshing) arrow.style.transform = 'rotate(' + Math.round(pull * 2.6) + 'deg)';
+  /* Page bhi ungli ke saath neeche scroll ho — sirf circle nahi.
+     Chhodne par page spring karke wapas upar aa jata hai. */
+  var content = document.querySelector('.content');
+  if(content){
+    var shift = Math.round(pull * 0.55);
+    content.style.transition = animate ? 'transform .28s ease' : 'none';
+    content.style.transform = shift > 0 ? 'translateY(' + shift + 'px)' : '';
+  }
 }
 function ptrHide(){
   var el = document.getElementById('pullRefresh');
@@ -2413,9 +2445,11 @@ document.addEventListener('touchmove', function(e){
     return;
   }
   if(Math.abs(dx) > Math.abs(dy) && ptr.pull < 24){ ptr.tracking = false; return; }
-  if(dy > 6){
+  if(dy > 10 && dy > Math.abs(dx)){
     ptr.pulling = true;
-    e.preventDefault();
+    /* Sirf saaf neeche-kheenchne par browser ko roko, taaki normal
+       upar-swipe wala page scroll kabhi atke nahi. */
+    if(dy > 28) e.preventDefault();
     ptr.pull = Math.min(104, dy * 0.75);
     ptrSet(ptr.pull, false);
   }
