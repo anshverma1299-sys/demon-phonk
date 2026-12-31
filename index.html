@@ -1709,14 +1709,17 @@ function jamendoGenre(t){
   }
   return 'Free Music';
 }
-/* Hindi / Bhojpuri / Bollywood / Punjabi free gaane — Jamendo par khoj
-   karke chune gaye asli Hindi vocal gaane (Baarish, Ye Mausam, Band
-   Bhail jaise Bhojpuri gaane bhi). Har gaana artist ke naam aur
-   license ke saath aata hai, play + free download dono chalte hain. */
+/* Bhojpuri / Hindi / Bollywood / Punjabi free gaane — Jamendo par khoj
+   karke chune gaye asli vocal gaane. Bhojpuri gaane sabse pehle aate
+   hain: Kamar Hilawelu, Kamar Hilake, Band Bhail 500 So 1000 Ke Noat,
+   Pyar Karbu Ki Na, Bhatar Tohar Ke Baruye, Mai Jaai Mama Kiha Tab
+   Hoi, Shsamdhi Ke Gari aur Chhathi Maiya. Har gaana artist ke naam
+   aur license ke saath aata hai, play + free download dono chalte hain. */
 var HINDI_FREE = [
+  ['2279961','Bhojpuri'],['2328933','Bhojpuri'],['1397800','Bhojpuri'],['1538235','Bhojpuri'],
+  ['1541740','Bhojpuri'],['1609648','Bhojpuri'],['1227025','Bhojpuri'],['2281379','Bhojpuri'],
   ['1248723','Hindi'],['1248727','Hindi'],['1248725','Hindi'],['1248728','Hindi'],
   ['2265340','Hindi'],['1474625','Hindi'],['730379','Hindi'],['730381','Hindi'],
-  ['1397800','Bhojpuri'],['1538235','Bhojpuri'],['1541740','Bhojpuri'],['2328933','Bhojpuri'],
   ['1087506','Bollywood'],['1087502','Bollywood'],['1087507','Bollywood'],['1087503','Bollywood'],
   ['1087508','Bollywood'],['1087504','Bollywood'],['1087509','Bollywood'],['1087501','Bollywood'],
   ['2352549','Punjabi'],['1142495','Punjabi']
@@ -1727,10 +1730,14 @@ function jamendoSong(t){
   var genres = (t.musicinfo && t.musicinfo.tags && t.musicinfo.tags.genres) || [];
   var vartags = (t.musicinfo && t.musicinfo.tags && t.musicinfo.tags.vartags) || [];
   var hindiGenre = HINDI_FREE_GENRE[String(t.id)] || null;
+  var trackLang = (t.musicinfo && t.musicinfo.lang) || '';
+  var trackName = String(t.name || '') + ' ' + String(t.album_name || '');
+  if(!hindiGenre && (trackLang === 'bho' || /bhojpuri/i.test(trackName))) hindiGenre = 'Bhojpuri';
   if(!hindiGenre && (vartags.indexOf('hindi') > -1 || vartags.indexOf('bollywood') > -1) && genres.indexOf('indian') > -1) hindiGenre = 'Hindi';
   var cats = genres.map(function(g){ g=String(g).replace(/[-_]/g,' '); return g.charAt(0).toUpperCase()+g.slice(1); });
   if(hindiGenre && cats.indexOf(hindiGenre) < 0) cats.unshift(hindiGenre);
   if(hindiGenre && hindiGenre !== 'Hindi' && cats.indexOf('Hindi') < 0) cats.push('Hindi');
+  if(/chhathi|bhajan|vandana|aarti/i.test(trackName) && cats.indexOf('Devotional / Bhajan') < 0) cats.push('Devotional / Bhajan');
   return {
     id:'jamendo-' + t.id, jamendo:true, jamendoId:String(t.id),
     title:t.name || 'Untitled', artist:t.artist_name || 'Unknown Artist',
@@ -1772,8 +1779,8 @@ function addJamendoSongs(tracks){
   });
   return added;
 }
-/* Hindi free gaane sabse pehle load hote hain, taaki app khulte hi
-   Hindi / Bhojpuri gaane upar dikhein. */
+/* Bhojpuri / Hindi free gaane sabse pehle load hote hain, taaki app
+   khulte hi Bhojpuri gaane upar dikhein. */
 function loadHindiFree(){
   var ids = HINDI_FREE.map(function(pair){ return pair[0]; }).join('+');
   return jamendoFetch('limit=' + HINDI_FREE.length + '&id=' + ids)
