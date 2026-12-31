@@ -96,7 +96,8 @@ section.block{margin:34px 0}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:960px){.grid{grid-template-columns:repeat(4,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
-.card .cover{position:relative;aspect-ratio:1;background:linear-gradient(145deg,#1c0505,#0d0d0f)}
+.card .cover{position:relative;aspect-ratio:1;background:linear-gradient(145deg,#1c0505,#0d0d0f);cursor:pointer}
+.row .thumb{cursor:pointer}
 .card .cover img{width:100%;height:100%;object-fit:cover}
 .card .cover .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:44px;font-weight:700;color:var(--red-dark)}
 .badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:11px;font-weight:800;letter-spacing:.1em;padding:4px 9px;border-radius:999px;text-transform:uppercase}
@@ -337,7 +338,7 @@ function coverHTML(song){
 function songCard(song, badge){
   var playing = state.currentId===song.id && !audio.paused;
   return '<article class="card">'
-    + '<div class="cover">' + coverHTML(song)
+    + '<div class="cover" data-play="'+esc(song.id)+'" title="Play '+esc(song.title)+'">' + coverHTML(song)
     + (badge ? '<span class="badge'+(badge==='Official'?' red':'')+'">'+esc(badge)+'</span>' : '')
     + '<button class="play-fab" data-play="'+esc(song.id)+'" aria-label="Play '+esc(song.title)+'">'+(playing?ICONS.pause:ICONS.play)+'</button></div>'
     + '<div class="body"><a class="title" href="#/song/'+encodeURIComponent(song.id)+'">'+esc(song.title)+'</a>'
@@ -351,7 +352,7 @@ function songRow(song, rank){
   var playing = state.currentId===song.id && !audio.paused;
   return '<div class="row">'
     + (rank!=null ? '<div class="rank">'+rank+'</div>' : '')
-    + '<div class="thumb">'+coverHTML(song)+'</div>'
+    + '<div class="thumb" data-play="'+esc(song.id)+'" title="Play '+esc(song.title)+'">'+coverHTML(song)+'</div>'
     + '<div class="grow"><a class="t" href="#/song/'+encodeURIComponent(song.id)+'">'+esc(song.title)+'</a>'
     + '<div class="s">'+esc(song.artist)+' · '+esc(song.genre||'Phonk')+' · '+fmtTime(song.duration_seconds)+' · <span data-dl-count="'+esc(song.id)+'">'+fmtNum(song.downloads)+' downloads</span> · '+fmtNum(song.plays)+' plays</div></div>'
     + '<button class="icon-btn" data-play="'+esc(song.id)+'" aria-label="Play '+esc(song.title)+'">'+(playing?ICONS.pause:ICONS.play)+'</button>'
@@ -434,28 +435,57 @@ function playableUrl(song){
 }
 function setQueueFrom(list){ state.queue = list.map(function(s){ return s.id; }); }
 function currentSong(){ return state.currentId ? findSong(state.currentId) || state.extraSong : null; }
+/* state.wantPlay yaad rakhta hai ki user ne play manga tha. Android
+   Chrome/WebView me src badalte hi play() kabhi AbortError se ruk jata
+   hai aur song paused reh jata hai — isliye fail hone par chup nahi
+   rehte, khud dobara try karte hain. */
+function startAudio(song, isRetry){
+  audio.muted = false;
+  try{ audio.volume = 1; }catch(e){}
+  var p;
+  try{ p = audio.play(); }catch(e){ p = null; }
+  if(p && p.catch) p.catch(function(err){
+    if(!state.wantPlay || (song && state.currentId !== song.id)) return;
+    if(!isRetry){
+      setTimeout(function(){
+        if(state.wantPlay && audio.paused && (!song || state.currentId === song.id)) startAudio(song, true);
+      }, 300);
+      return;
+    }
+    toast(err && err.name === 'NotAllowedError'
+      ? 'Neeche bade laal play button ko dabao, song chalega.'
+      : 'Song start nahi hua. Internet check karke play phir dabao.');
+    refreshPlayIcons();
+  });
+  /* Watchdog: play manga tha par 1.6s baad bhi paused hai to ek baar
+     aur try karo (buffering me ho to readyState kam hoga, tab nahi). */
+  if(!isRetry) setTimeout(function(){
+    if(state.wantPlay && audio.paused && audio.readyState >= 2 && (!song || state.currentId === song.id)){
+      startAudio(song, true);
+    }
+  }, 1600);
+}
 function playSong(song, queueList){
   if(!song) return;
   if(queueList) setQueueFrom(queueList);
-  if(state.currentId===song.id && audio.src){ togglePlay(); return; }
+  if(state.currentId===song.id && audio.src && !audio.error){ togglePlay(); return; }
   if(!song.audio_url){ toast('Audio file is not available right now.'); return; }
   state.currentId = song.id;
+  state.wantPlay = true;
+  state.retriedSongId = null;
   if(!findSong(song.id)) state.extraSong = song;
   audio.preload = 'auto';
+  /* audio.load() nahi bulate: src set karna hi load shuru kar deta hai,
+     aur load() Android WebView me pending play() ko abort kar deta tha,
+     jisse song 0:02 par paused reh jata tha. */
   audio.src = playableUrl(song);
-  audio.load();
   $('#player').hidden = false;
   $('#pTitle').textContent = song.title;
   $('#pArtist').textContent = song.artist;
   $('#pThumb').innerHTML = coverHTML(song);
-  var playPromise = audio.play();
-  if(playPromise && playPromise.catch) playPromise.catch(function(err){
-    if(err && err.name === 'AbortError') return; /* superseded by a newer tap */
-    toast(err && err.name === 'NotAllowedError'
-      ? 'Tap play to start the song.'
-      : 'Song could not load. Check your connection and tap play again.');
-    refreshPlayIcons();
-  });
+  $('#pTime').textContent = '0:00 / ' + fmtTime(song.duration_seconds);
+  toast('▶ ' + song.title + ' chal raha hai');
+  startAudio(song, false);
   if(!song.official && !state.countedPlay[song.id]){
     state.countedPlay[song.id] = true;
     sb.rpc('increment_play', { p_song_id: song.id }).then(function(){ song.plays=(song.plays||0)+1; }, function(){});
@@ -463,15 +493,24 @@ function playSong(song, queueList){
   refreshPlayIcons();
 }
 function togglePlay(){
-  if(!audio.src) return;
+  if(!audio.src){
+    var s = currentSong() || OFFICIAL[0];
+    if(s){ state.currentId = null; playSong(s, allSongs()); }
+    return;
+  }
   if(audio.paused){
-    var p = audio.play();
-    if(p && p.catch) p.catch(function(err){
-      if(err && err.name === 'AbortError') return;
-      toast('Song could not load. Check your connection and tap play again.');
-      refreshPlayIcons();
-    });
-  } else audio.pause();
+    state.wantPlay = true;
+    if(audio.error){
+      /* Toota hua src: wahi song fresh URL se dobara chalao. */
+      var cur = currentSong();
+      if(cur){ state.currentId = null; playSong(cur); return; }
+    }
+    startAudio(currentSong(), false);
+  } else {
+    state.wantPlay = false;
+    audio.pause();
+  }
+  refreshPlayIcons();
 }
 function stepQueue(dir){
   if(!state.queue.length) return;
@@ -482,9 +521,13 @@ function stepQueue(dir){
 }
 function refreshPlayIcons(){
   $('#pToggle').innerHTML = audio.paused ? ICONS.play : ICONS.pause;
-  document.querySelectorAll('[data-play]').forEach(function(btn){
+  /* Sirf button badlo — cover/thumb div par bhi data-play hai (tap se
+     play), unka innerHTML badalne se cover image ud jayegi. */
+  document.querySelectorAll('button[data-play]').forEach(function(btn){
     var isCur = btn.getAttribute('data-play')===state.currentId && !audio.paused;
-    btn.innerHTML = isCur ? ICONS.pause : ICONS.play;
+    btn.innerHTML = btn.classList.contains('btn')
+      ? (isCur ? ICONS.pause + ' Pause' : ICONS.play + ' Play')
+      : (isCur ? ICONS.pause : ICONS.play);
   });
 }
 $('#pToggle').addEventListener('click', togglePlay);
@@ -497,7 +540,21 @@ audio.addEventListener('play', refreshPlayIcons);
 audio.addEventListener('pause', refreshPlayIcons);
 audio.addEventListener('error', function(){
   if(!state.currentId || !audio.src) return;
-  toast('Song could not load. Check your connection and tap play again.');
+  var song = currentSong();
+  /* Uploaded song ka signed link expire ho gaya ho to naya link lekar
+     ek baar khud dobara chalao. */
+  if(song && !song.official && song.audio_path && state.wantPlay && state.retriedSongId !== song.id){
+    state.retriedSongId = song.id;
+    delete signedCache['audio/' + song.audio_path];
+    hydrateSongs([song]).then(function(){
+      if(state.wantPlay && state.currentId === song.id && song.audio_url){
+        audio.src = playableUrl(song);
+        startAudio(song, true);
+      }
+    }).catch(function(){});
+    return;
+  }
+  toast('Song load nahi hua. Internet check karke play phir dabao.');
   refreshPlayIcons();
 }, true);
 audio.addEventListener('ended', function(){ stepQueue(1); });
@@ -1493,6 +1550,15 @@ sb.auth.onAuthStateChange(function(event, session){
   if(event==='SIGNED_IN' && recoveryPending){ recoveryPending=false; location.hash='#/reset-password'; }
 });
 route();
+/* Single-file copy me official MP3 page ke andar embedded hote hain;
+   unhe pehle se playable bana kar rakho taaki play dabate hi song
+   turant chale, conversion me tap ka time na jaye. */
+setTimeout(function prewarm(i){
+  i = i || 0;
+  if(i >= OFFICIAL.length) return;
+  try{ playableUrl(OFFICIAL[i]); }catch(e){}
+  setTimeout(function(){ prewarm(i + 1); }, 80);
+}, 900);
 Promise.all([
   sb.auth.getSession().then(function(res){ state.user = res.data && res.data.session ? res.data.session.user : null; state.authReady = true; }).catch(function(){ state.authReady = true; }),
   loadApproved()
