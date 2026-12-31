@@ -780,7 +780,7 @@ header{background:rgba(5,2,8,.88);backdrop-filter:blur(16px)}
 .see-all{color:var(--purple)!important;font-weight:800!important;text-decoration:none!important;font-size:15px!important}
 .see-all:hover{text-decoration:underline!important}
 /* Music Categories tiles */
-.cat-tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:12px}
+.cat-tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
 .cat-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:118px;padding:16px 6px 13px;border-radius:20px;background:linear-gradient(180deg,#170b2a,#0d0618);border:1px solid rgba(168,85,247,.28);color:#fff;font-weight:700;font-size:16px;text-align:center;line-height:1.2;transition:border-color .15s,background .15s,transform .12s}
 .cat-tile:hover,.cat-tile:active{border-color:var(--purple);background:linear-gradient(180deg,rgba(124,58,237,.34),#12081f)}
 .cat-tile:active{transform:scale(.97)}
@@ -916,7 +916,7 @@ footer{border-top:1px solid rgba(168,85,247,.22)}
   .listen-now{min-height:48px;padding:11px 23px;font-size:16px}
   .top-charts{top:12px;right:12px;font-size:12.5px;padding:6px 11px}
   .cat-tiles{gap:6px}
-  .cat-tile{min-height:94px;padding:11px 1px 9px;border-radius:15px;font-size:11.5px;gap:6px}
+  .cat-tile{min-height:94px;padding:11px 1px 9px;border-radius:15px;font-size:9.5px;gap:6px;letter-spacing:-.2px}
   .cat-tile .cat-ico{height:38px}
   .cat-tile .cat-ico svg{height:38px;max-width:44px}
   .row{min-height:76px;padding:10px 10px;gap:7px;border-radius:16px}
@@ -1058,10 +1058,10 @@ body{overflow-y:visible}
 .soniq-hero,.soniq-hero img.bg,.cat-tile{touch-action:pan-y}
 .soniq-hero img.bg{-webkit-user-drag:none;user-select:none}
 .content{will-change:transform}
-/* Category tiles phone par kate nahi — 7 ke 7 screen ke andar fit */
-.cat-tiles{grid-template-columns:repeat(7,minmax(0,1fr))}
+/* Category tiles phone par kate nahi — 8 ke 8 screen ke andar fit */
+.cat-tiles{grid-template-columns:repeat(8,minmax(0,1fr))}
 .cat-tile{min-width:0}
-.cat-tile>span:last-child{max-width:100%;overflow-wrap:break-word}
+.cat-tile>span:last-child{max-width:100%;overflow-wrap:normal;word-break:keep-all}
 /* Home ke upar wale kone me APK download — phone par bell ke right me
    chhota purple APK button. App ke andar ye khud hide ho jata hai. */
 @media(max-width:430px){
@@ -1318,8 +1318,8 @@ var UPLOAD_PLANS = [
   { id:'normal', name:'Normal Upload', price:99 },
   { id:'featured', name:'Featured Upload', price:249 }
 ];
-var CATEGORIES = ['Hindi','Bhojpuri','English','Punjabi','Bollywood','Romantic','Sad','Party / Dance','Rap / Hip-Hop','Phonk','Brazilian Phonk','Devotional / Bhajan','Lo-Fi','EDM'];
-var GENRES = ['Hindi','Bhojpuri','English','Punjabi','Bollywood','Romantic','Sad','Party / Dance','Rap / Hip-Hop','Pop','Rock','Folk','Devotional / Bhajan','Lo-Fi','EDM','Instrumental','Phonk','Brazilian Phonk','Drift Phonk','Dark Drift','Montagem','Gym Phonk','Night Drive','Hindi Phonk','Bhojpuri Phonk','Memphis Phonk','House Phonk','Rave Phonk','Dark Phonk','Other'];
+var CATEGORIES = ['Hindi','Bhojpuri','English','Punjabi','Bollywood','90s','Romantic','Sad','Party / Dance','Rap / Hip-Hop','Phonk','Brazilian Phonk','Devotional / Bhajan','Lo-Fi','EDM'];
+var GENRES = ['Hindi','Bhojpuri','English','Punjabi','Bollywood','90s','Romantic','Sad','Party / Dance','Rap / Hip-Hop','Pop','Rock','Folk','Devotional / Bhajan','Lo-Fi','EDM','Instrumental','Phonk','Brazilian Phonk','Drift Phonk','Dark Drift','Montagem','Gym Phonk','Night Drive','Hindi Phonk','Bhojpuri Phonk','Memphis Phonk','House Phonk','Rave Phonk','Dark Phonk','Other'];
 function songCategories(song){
   var cats = (song.categories || []).slice();
   if(song.genre && cats.indexOf(song.genre) < 0) cats.push(song.genre);
@@ -1466,10 +1466,12 @@ var I18N_ROWS = [
 ['Loading','लोड हो रहा है','लोड हो रहल बा'],
 ['© 2026 SONIQ. Har type ke gaane — har approved song sabke liye free play aur free download hai. Artist paisa dekar apna song bhi upload kar sakta hai. Jamendo ke free gaane unke artist ke naam ke saath diye gaye hain.','© 2026 SONIQ. हर तरह के गाने — हर मंज़ूर गाना सबके लिए मुफ़्त सुनना और मुफ़्त डाउनलोड है। कलाकार पैसे देकर अपना गाना भी अपलोड कर सकता है। Jamendo के मुफ़्त गाने उनके कलाकार के नाम के साथ दिए गए हैं।','© 2026 SONIQ. हर तरह के गाना — हर मंज़ूर गाना सब खातिर मुफ़्त सुनल आ मुफ़्त डाउनलोड बा। कलाकार पैसा दे के आपन गाना भी अपलोड कर सकेला। Jamendo के मुफ़्त गाना ओकर कलाकार के नाम के साथ देहल गइल बा।','© 2026 SONIQ. Every type of song — every approved song is free to play and download for everyone. Artists can also pay and upload their own song. Free songs from Jamendo are shown with their artists’ names.'],
 ['Hindi Free Gaane','हिंदी मुफ़्त गाने','हिंदी मुफ़्त गाना','Hindi Free Songs'],
+['90s Ke Gaane','90s के गाने','90s के गाना','90s Songs'],
+['90s wale free gaane — eurodance, old school aur nineties vibe. Play karo aur free download karo.','90s वाले मुफ़्त गाने — यूरोडांस, ओल्ड स्कूल और नाइनटीज़ वाइब। सुनो और मुफ़्त डाउनलोड करो।','90s वाला मुफ़्त गाना — यूरोडांस, ओल्ड स्कूल आ नाइनटीज़ वाइब। सुना आ मुफ़्त डाउनलोड करा।','Free 90s songs — eurodance, old school and nineties vibe. Play and download free.'],
 ['Hindi, Bhojpuri, Bollywood aur Punjabi ke free gaane — play karo aur free download karo.','हिंदी, भोजपुरी, बॉलीवुड और पंजाबी के मुफ़्त गाने — सुनो और मुफ़्त डाउनलोड करो।','हिंदी, भोजपुरी, बॉलीवुड आ पंजाबी के मुफ़्त गाना — सुना आ मुफ़्त डाउनलोड करा।','Free Hindi, Bhojpuri, Bollywood and Punjabi songs — play and download free.'],
 ['Sab Gaane','सभी गाने','सब गाना','All Songs'],
 ['Jamendo Free Music','Jamendo मुफ़्त म्यूज़िक','Jamendo मुफ़्त म्यूज़िक'],
-['Hindi, Bhojpuri aur Bollywood ke free gaane Jamendo se jude hain — har gaane ke saath artist ka naam diya hai. Play karo aur free download karo.','हिंदी, भोजपुरी और बॉलीवुड के मुफ़्त गाने Jamendo से जुड़े हैं — हर गाने के साथ कलाकार का नाम दिया है। सुनो और मुफ़्त डाउनलोड करो।','हिंदी, भोजपुरी आ बॉलीवुड के मुफ़्त गाना Jamendo से जुड़ल बा — हर गाना के साथ कलाकार के नाम देहल बा। सुना आ मुफ़्त डाउनलोड करा।','Free Hindi, Bhojpuri and Bollywood songs from Jamendo are on SONIQ — every song shows its artist. Play and download free.'],
+['Hindi, Bhojpuri, Bollywood, Bhakti bhajan aur 90s ke 250 se zyada free gaane Jamendo se jude hain — har gaane ke saath artist ka naam diya hai. Play karo aur free download karo.','हिंदी, भोजपुरी, बॉलीवुड, भक्ति भजन और 90s के 250 से ज़्यादा मुफ़्त गाने Jamendo से जुड़े हैं — हर गाने के साथ कलाकार का नाम दिया है। सुनो और मुफ़्त डाउनलोड करो।','हिंदी, भोजपुरी, बॉलीवुड, भक्ति भजन आ 90s के 250 से ज़्यादा मुफ़्त गाना Jamendo से जुड़ल बा — हर गाना के साथ कलाकार के नाम देहल बा। सुना आ मुफ़्त डाउनलोड करा।','Over 250 free Hindi, Bhojpuri, Bollywood, Bhakti bhajan and 90s songs from Jamendo are on SONIQ — every song shows its artist. Play and download free.'],
 ['Aur free gaane lao','और मुफ़्त गाने लाओ','आउर मुफ़्त गाना लावा','Load more free songs'],
 ['Free gaane load ho rahe hain…','मुफ़्त गाने लोड हो रहे हैं…','मुफ़्त गाना लोड हो रहल बा…','Loading free songs…'],
 ['Jamendo ke free gaane load nahi hue. Internet check karke phir try karo.','Jamendo के मुफ़्त गाने लोड नहीं हुए। इंटरनेट जाँचकर फिर कोशिश करो।','Jamendo के मुफ़्त गाना लोड ना भइल। इंटरनेट जाँच के फिर कोशिश करा।','Jamendo free songs could not load. Check your internet and try again.'],
@@ -2211,22 +2213,26 @@ var HINDI_FREE = [
 ];
 var HINDI_FREE_GENRE = {};
 HINDI_FREE.forEach(function(pair){ HINDI_FREE_GENRE[pair[0]] = pair[1]; });
-function jamendoSong(t){
+function jamendoSong(t, forceGenre){
   var genres = (t.musicinfo && t.musicinfo.tags && t.musicinfo.tags.genres) || [];
   var vartags = (t.musicinfo && t.musicinfo.tags && t.musicinfo.tags.vartags) || [];
   var hindiGenre = HINDI_FREE_GENRE[String(t.id)] || null;
   var trackLang = (t.musicinfo && t.musicinfo.lang) || '';
   var trackName = String(t.name || '') + ' ' + String(t.album_name || '');
   if(!hindiGenre && (trackLang === 'bho' || /bhojpuri/i.test(trackName))) hindiGenre = 'Bhojpuri';
+  if(!hindiGenre && trackLang === 'pa') hindiGenre = 'Punjabi';
+  if(!hindiGenre && trackLang === 'hi') hindiGenre = 'Hindi';
   if(!hindiGenre && (vartags.indexOf('hindi') > -1 || vartags.indexOf('bollywood') > -1) && genres.indexOf('indian') > -1) hindiGenre = 'Hindi';
   var cats = genres.map(function(g){ g=String(g).replace(/[-_]/g,' '); return g.charAt(0).toUpperCase()+g.slice(1); });
+  if(forceGenre && cats.indexOf(forceGenre) < 0) cats.unshift(forceGenre);
   if(hindiGenre && cats.indexOf(hindiGenre) < 0) cats.unshift(hindiGenre);
   if(hindiGenre && hindiGenre !== 'Hindi' && cats.indexOf('Hindi') < 0) cats.push('Hindi');
+  if((vartags.indexOf('90s') > -1 || vartags.indexOf('nineties') > -1 || genres.indexOf('eurodance') > -1) && cats.indexOf('90s') < 0) cats.push('90s');
   if(/chhathi|bhajan|vandana|aarti|hanuman|shiv tandav|om namah|jai mata|stotram/i.test(trackName) && cats.indexOf('Devotional / Bhajan') < 0) cats.push('Devotional / Bhajan');
   return {
     id:'jamendo-' + t.id, jamendo:true, jamendoId:String(t.id),
     title:t.name || 'Untitled', artist:t.artist_name || 'Unknown Artist',
-    genre:hindiGenre || jamendoGenre(t),
+    genre:hindiGenre || forceGenre || jamendoGenre(t),
     categories:cats,
     description:(t.album_name ? 'Album: ' + t.album_name + '. ' : '') + 'Jamendo free music — artist: ' + (t.artist_name || '') + '.',
     audio_url:t.audio || null,
@@ -2250,13 +2256,14 @@ function jamendoFetch(params){
     return data.results || [];
   });
 }
-function addJamendoSongs(tracks){
+function addJamendoSongs(tracks, forceGenre, freeOnly){
   var seen = {};
   state.jamendo.forEach(function(s){ seen[s.id] = true; });
   var added = [];
   (tracks || []).forEach(function(t){
     if(!t || !t.audio) return;
-    var song = jamendoSong(t);
+    if(freeOnly && (t.audiodownload_allowed === false || (t.duration || 0) > 900)) return;
+    var song = jamendoSong(t, forceGenre);
     if(seen[song.id]) return;
     seen[song.id] = true;
     state.jamendo.push(song);
@@ -2294,6 +2301,38 @@ function loadJamendo(limit){
     })
     .catch(function(err){ state.jamendoLoading = false; throw err; });
 }
+/* Aur zyada free gaane — category ke hisaab se Jamendo se batch me
+   aate hain: Punjabi, Bhajan, Aarti, 90s, Eurodance (90s dance),
+   Nineties aur Bollywood. Sirf wahi gaane judte hain jinka free
+   download allowed hai, isliye har gaana play + free download dono
+   chalta hai. Kul milakar 250 se zyada free gaane ho jate hain. */
+var FREE_BATCHES = [
+  ['Punjabi', 'limit=50&order=popularity_total&search=punjabi'],
+  ['Devotional / Bhajan', 'limit=50&order=popularity_total&search=bhajan'],
+  ['Devotional / Bhajan', 'limit=30&order=popularity_total&search=aarti'],
+  ['90s', 'limit=50&order=popularity_total&fuzzytags=90s'],
+  ['90s', 'limit=30&order=popularity_total&fuzzytags=eurodance'],
+  ['90s', 'limit=30&order=popularity_total&search=nineties'],
+  ['Bollywood', 'limit=50&order=popularity_total&fuzzytags=bollywood']
+];
+function loadFreeBatches(force){
+  if(state.freeBatchesLoading) return Promise.resolve([]);
+  if(state.freeBatchesLoaded && !force) return Promise.resolve([]);
+  state.freeBatchesLoading = true;
+  var chain = Promise.resolve([]);
+  FREE_BATCHES.forEach(function(batch){
+    chain = chain.then(function(){
+      return jamendoFetch(batch[1])
+        .then(function(tracks){ return addJamendoSongs(tracks, batch[0], true); })
+        .catch(function(){ return []; });
+    });
+  });
+  return chain.then(function(){
+    state.freeBatchesLoading = false;
+    state.freeBatchesLoaded = true;
+    return state.jamendo;
+  });
+}
 /* Search me Jamendo par bhi khojo — jo mile wo list me jud jata hai,
    taaki play / download / song page sab chale. */
 var jamendoSearchCache = {};
@@ -2302,7 +2341,7 @@ function searchJamendo(q){
   if(q.length < 2) return Promise.resolve([]);
   var key = q.toLowerCase();
   if(jamendoSearchCache[key]) return Promise.resolve(jamendoSearchCache[key]);
-  return jamendoFetch('limit=20&order=popularity_total&search=' + encodeURIComponent(q))
+  return jamendoFetch('limit=50&order=popularity_total&search=' + encodeURIComponent(q))
     .then(function(tracks){
       var songs = addJamendoSongs(tracks);
       jamendoSearchCache[key] = songs;
@@ -2319,7 +2358,7 @@ function loadJamendoTrack(jamendoId){
 function jamendoNoteHTML(){
   if(!state.jamendo.length && state.jamendoDone) return '';
   return '<p class="jamendo-note"><b>Jamendo Free Music</b> '
-    + '<span>Hindi, Bhojpuri, Bollywood aur Bhakti bhajan ke free gaane Jamendo se jude hain — har gaane ke saath artist ka naam diya hai. Play karo aur free download karo.</span></p>'
+    + '<span>Hindi, Bhojpuri, Bollywood, Bhakti bhajan aur 90s ke 250 se zyada free gaane Jamendo se jude hain — har gaane ke saath artist ka naam diya hai. Play karo aur free download karo.</span></p>'
     + (state.jamendoDone ? '' :
       '<div class="load-more-wrap"><button class="btn btn-red" id="jamendoMore">Aur free gaane lao</button></div>');
 }
@@ -2330,7 +2369,7 @@ function bindJamendoMore(){
     if(state.dataSaver){ toast('Data Saver Mode on hai — aur gaane load nahi hue.'); return; }
     btn.disabled = true;
     btn.textContent = 'Free gaane load ho rahe hain…';
-    loadJamendo(30).then(function(){
+    loadJamendo(50).then(function(){
       var path = (location.hash || '#/').replace(/^#/,'') || '/';
       if(path === '/') pageHome(true);
       else if(path === '/songs') pageSongs(true);
@@ -2401,7 +2440,7 @@ function ptrRefresh(){
   if(text) text.textContent = 'Refresh ho raha hai';
   ptrSet(92, true);
   var started = Date.now();
-  Promise.all([loadApproved(), loadHindiFree(), loadProfile()]).then(function(){
+  Promise.all([loadApproved(), loadHindiFree().then(function(){ return loadFreeBatches(true); }), loadProfile()]).then(function(){
     var wait = Math.max(0, 750 - (Date.now() - started));
     return new Promise(function(resolve){ setTimeout(resolve, wait); });
   }).then(function(){
@@ -3037,6 +3076,7 @@ function pageHome(keepScroll){
     ['#/category/Bhojpuri', 'भोजपुरी', '<svg viewBox="0 0 64 48" aria-hidden="true"><g transform="rotate(-14 32 24)"><path d="M12 12h40l-4 24H16z" fill="#d97706"/><ellipse cx="12" cy="24" rx="6" ry="12" fill="#fde68a"/><ellipse cx="52" cy="24" rx="6" ry="12" fill="#fbbf24"/><path d="M14 13l34 22M48 13L14 35M31 12v24" stroke="#fff7ed" stroke-width="2.4" fill="none"/></g><path d="M47 4l7 10M54 3l2 12" stroke="#f59e0b" stroke-width="3.4" stroke-linecap="round"/></svg>'],
     ['#/category/Bollywood', 'बॉलीवुड', '<svg viewBox="0 0 56 48" aria-hidden="true"><rect x="7" y="18" width="42" height="25" rx="4" fill="#7c3aed"/><path d="M8 18l3-10 40 5-2 8z" fill="#a855f7"/><path d="M16 9l6 8M27 10.5l6 8M38 12l6 7.5" stroke="#fff" stroke-width="4"/><path d="M15 27h26M15 34h18" stroke="#e9d5ff" stroke-width="3.4" stroke-linecap="round"/></svg>'],
     ['#/category/Punjabi', 'पंजाबी', '<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M28 4c11 0 18 7 18 16 0 4-2 7-5 8H15c-3-1-5-4-5-8 0-9 7-16 18-16z" fill="#f97316"/><path d="M13 20c8-6 22-6 30 0M17 12c7-4 15-4 22 0" stroke="#c2410c" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="28" cy="8" r="4" fill="#fdba74"/><path d="M14 38c5-4 10-4 14 1 4-5 9-5 14-1-4 5-9 6-14 3-5 3-10 2-14-3z" fill="#1f2937"/></svg>'],
+    ['#/category/90s', '90s', '<svg viewBox="0 0 56 48" aria-hidden="true"><rect x="4" y="8" width="48" height="32" rx="5" fill="#7c3aed"/><rect x="10" y="14" width="36" height="13" rx="3" fill="#170b2a"/><circle cx="20" cy="20.5" r="4.6" fill="#e879f9"/><circle cx="36" cy="20.5" r="4.6" fill="#e879f9"/><path d="M14 40l4-7h20l4 7z" fill="#a855f7"/></svg>'],
     ['#/category/Phonk', 'Phonk', '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3c10 0 16 8 16 19 0 8-3 14-7 19H15c-4-5-7-11-7-19C8 11 14 3 24 3z" fill="#7c3aed"/><ellipse cx="24" cy="23" rx="10" ry="12" fill="#170b2a"/><path d="M17 22c2-2 4-2 6 0M25 22c2-2 4-2 6 0" stroke="#e879f9" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M19 32c3 2 7 2 10 0" stroke="#a855f7" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>'],
     ['#/category/Sad', 'Sad Songs', '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42S6 30 6 17.5C6 10 11.5 5 17.5 5c3.2 0 5.4 1.4 6.5 3.4C25.1 6.4 27.3 5 30.5 5 36.5 5 42 10 42 17.5 42 30 24 42 24 42z" fill="#f43f5e"/><path d="M25 8l-4 8 6 5-5 7 4 7" fill="none" stroke="#170b2a" stroke-width="3" stroke-linejoin="round"/></svg>']
   ];
@@ -3066,6 +3106,14 @@ function pageHome(keepScroll){
       + '<a class="see-all" href="#/category/Hindi">See All →</a></div>'
       + '<p style="color:var(--muted);margin:-8px 0 14px">Hindi, Bhojpuri, Bollywood aur Punjabi ke free gaane — play karo aur free download karo.</p>'
       + '<div class="rows">' + hindi.slice(0,12).map(function(s,i){ return songRow(s, i+1); }).join('') + '</div></section>';
+  }
+  /* 90s ke gaane — eurodance, old school, nineties */
+  var nineties = list.filter(function(s){ return songInCategory(s, '90s'); });
+  if(nineties.length){
+    html += '<section class="block"><div class="sec-head"><h2>90s Ke Gaane</h2>'
+      + '<a class="see-all" href="#/category/90s">See All →</a></div>'
+      + '<p style="color:var(--muted);margin:-8px 0 14px">90s wale free gaane — eurodance, old school aur nineties vibe. Play karo aur free download karo.</p>'
+      + '<div class="rows">' + nineties.slice(0,10).map(function(s,i){ return songRow(s, i+1); }).join('') + '</div></section>';
   }
   /* Song List: sare song ek hi list me */
   html += '<section class="playlist"><div class="sec-head" style="margin-bottom:2px"><h2>Sab Gaane</h2></div>' + songListActionsHTML()
@@ -4344,7 +4392,7 @@ setTimeout(function prewarm(i){
 Promise.all([
   sb.auth.getSession().then(function(res){ state.user = res.data && res.data.session ? res.data.session.user : null; state.authReady = true; }).catch(function(){ state.authReady = true; }),
   loadApproved(),
-  loadHindiFree().then(function(){ return loadJamendo(30); }).catch(function(){ return []; })
+  loadHindiFree().then(function(){ return loadJamendo(50); }).catch(function(){ return []; })
 ]).then(function(){
   return loadProfile();
 }).then(function(){
@@ -4353,6 +4401,16 @@ Promise.all([
   var p = (location.hash||'#/').replace(/^#/,'') || '/';
   if(p==='/' || p==='/songs' || p==='/liked' || p==='/trending' || p==='/latest' || p==='/upload' || p==='/admin' || p==='/dashboard' || p.indexOf('/song/')===0 || p.indexOf('/category/')===0) route();
   if(document.activeElement === $('#songSearch')) renderSearchResults();
+  /* Aur zyada free gaane (Punjabi, Bhajan, Aarti, 90s, Bollywood)
+     background me aate hain — page pehle khul jata hai, gaane judte
+     hi list khud badh jati hai, chal raha gaana band nahi hota. */
+  loadFreeBatches().then(function(){
+    var now = (location.hash || '#/').replace(/^#/,'') || '/';
+    if(now === '/') pageHome(true);
+    else if(now === '/songs') pageSongs(true);
+    else if(now.indexOf('/category/') === 0 || now === '/trending' || now === '/latest') route();
+    refreshPlayIcons();
+  }).catch(function(){});
 }).catch(function(){});
 </script>
 </body>
