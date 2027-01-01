@@ -1561,6 +1561,36 @@ footer{border-top:1px solid rgba(255,255,255,.07)}
   .mix-card:hover,.card:hover,.quick-card:hover,.cat-tile:hover,.btn:hover,.top-pill:hover{transform:none}
   .mix-card:hover .mix-cover img,.card:hover .cover img{transform:none}
 }
+
+/* ===== Admin bulk upload — kaala-hara premium, wahi satah ===== */
+.bulk-card{margin-bottom:6px}
+.bulk-ok{background:rgba(30,215,96,.12);border:1px solid rgba(30,215,96,.45);color:#c9f5d8;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+.bulk-summary{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.bulk-chip{background:rgba(30,215,96,.12);border:1px solid rgba(30,215,96,.35);color:#c9f5d8;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums}
+.bulk-chip.warn{background:rgba(245,166,35,.12);border-color:rgba(245,166,35,.4);color:#ffd9a0}
+.bulk-chip.bad{background:rgba(255,90,82,.1);border-color:rgba(255,90,82,.4);color:#ffb3ae}
+.bulk-chip.plain{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:var(--muted)}
+.bulk-list{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow-y:auto;overflow-x:hidden;margin:12px 0;padding-right:2px}
+.bulk-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 12px;min-width:0}
+.bulk-row.is-uploading{border-color:rgba(30,215,96,.55);background:rgba(30,215,96,.07)}
+.bulk-num{color:var(--dim);font-weight:800;font-size:13px;width:34px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.bulk-main{flex:1;min-width:0}
+.bulk-title{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bulk-file{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bulk-status{flex:none;max-width:44%;font-size:12.5px;font-weight:800;line-height:1.35;text-align:center;border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.08);color:var(--muted);overflow-wrap:anywhere}
+.bulk-status.st-uploading{background:rgba(30,215,96,.16);color:#1ed760}
+.bulk-status.st-done{background:#1ed760;color:#04140a}
+.bulk-status.st-skipped{background:rgba(245,166,35,.16);color:#ffd9a0}
+.bulk-status.st-failed,.bulk-status.st-invalid{background:rgba(255,90,82,.14);color:#ffb3ae}
+.bulk-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.bulk-actions .btn{flex:1 1 200px;min-height:50px}
+.bulk-actions .btn:disabled{opacity:.45;cursor:not-allowed}
+.bulk-card input[type=file]:disabled{opacity:.5}
+@media(max-width:560px){
+  .bulk-num{width:26px}
+  .bulk-status{max-width:38%;font-size:12px;padding:5px 8px}
+  .bulk-list{max-height:360px}
+}
 </style>
 <script>
 /* Android app (WebView) ke andar hain to html par in-app class lagao,
@@ -4473,6 +4503,231 @@ function planCardsHTML(selectable){
       : '<div class="plan-card">' + inner + '</div>';
   }).join('') + '</div>';
 }
+/* ===== Admin bulk upload — ek saath bahut saare MP3 (jaise 134 Gemini gaane) =====
+   Title file naam se banta hai: "001-Teri-Hi-Tamanna.mp3" -> "Teri Hi Tamanna"
+   (shuru wala number hata kar, dash/underscore ki jagah space).
+   Artist SONIQ, genre Hindi, status approved — har gaana seedha live.
+   Ek-ek karke upload hota hai taaki progress saaf dikhe; jo title pehle se
+   live hai wo skip ho jata hai, fail wala dobara try ho sakta hai.
+   Website par live hote hi app me bhi dikhta hai (ek hi songs table). */
+function bulkTitleFromFile(name){
+  var base = String(name || '').replace(/\.[^.]+$/, '');
+  base = base.replace(/^\s*\d+\s*[-_.]\s*/, '');
+  base = base.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return base.slice(0, 120);
+}
+function bulkTitleKey(t){ return String(t || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function bulkFileSize(bytes){
+  if(bytes >= 1024*1024) return (bytes/(1024*1024)).toFixed(1) + ' MB';
+  return Math.max(1, Math.round(bytes/1024)) + ' KB';
+}
+function bulkStatusText(item){
+  if(item.status === 'uploading') return 'Upload ho raha hai… ' + (item.pct || 0) + '%';
+  if(item.status === 'done') return 'Live ho gaya';
+  if(item.status === 'skipped') return item.note || 'Pehle se live hai — skip';
+  if(item.status === 'failed') return 'Fail: ' + (item.error || 'dobara try karo');
+  if(item.status === 'invalid') return item.note || 'File sahi nahi hai';
+  return 'Taiyaar';
+}
+function setupBulkUpload(){
+  var input = $('#bFiles'), btn = $('#bBtn'), retryBtn = $('#bRetry');
+  var listEl = $('#bList'), summaryEl = $('#bSummary'), msgEl = $('#bMsg');
+  var progWrap = $('#bProgressWrap'), progBar = $('#bProgress'), progText = $('#bProgressText');
+  if(!input || !btn || !listEl) return;
+  var items = [];
+  var running = false;
+  var queueTotal = 0, queueFinished = 0, currentPct = 0;
+
+  function counts(){
+    var c = { total: items.length, ready: 0, uploading: 0, done: 0, skipped: 0, failed: 0, invalid: 0 };
+    items.forEach(function(it){ if(c[it.status] != null) c[it.status]++; });
+    return c;
+  }
+  function renderSummary(){
+    if(!items.length){ summaryEl.hidden = true; summaryEl.innerHTML = ''; return; }
+    var c = counts();
+    var bache = c.ready + c.uploading;
+    summaryEl.hidden = false;
+    summaryEl.innerHTML =
+      '<span class="bulk-chip plain">' + c.total + ' files chuni</span>'
+      + '<span class="bulk-chip">' + c.done + ' live</span>'
+      + (c.skipped ? '<span class="bulk-chip warn">' + c.skipped + ' skip</span>' : '')
+      + (c.failed ? '<span class="bulk-chip bad">' + c.failed + ' fail</span>' : '')
+      + (c.invalid ? '<span class="bulk-chip bad">' + c.invalid + ' galat file</span>' : '')
+      + '<span class="bulk-chip plain">' + bache + ' bache</span>';
+  }
+  function updateProgress(){
+    if(!queueTotal) return;
+    var pct = Math.min(100, Math.round(((queueFinished + currentPct/100) / queueTotal) * 100));
+    progBar.style.width = pct + '%';
+    progText.textContent = queueFinished + ' / ' + queueTotal + ' ho gaye · '
+      + (queueTotal - queueFinished) + ' bache hain · ' + pct + '%';
+  }
+  function updateItem(item){
+    if(!item.el) return;
+    item.el.className = 'bulk-row' + (item.status === 'uploading' ? ' is-uploading' : '');
+    var st = item.el.querySelector('.bulk-status');
+    if(st){ st.className = 'bulk-status st-' + item.status; st.textContent = bulkStatusText(item); }
+    if(item.status === 'uploading'){
+      var top = item.el.offsetTop - listEl.offsetTop;
+      if(top < listEl.scrollTop || top > listEl.scrollTop + listEl.clientHeight - 64){
+        listEl.scrollTop = Math.max(0, top - 8);
+      }
+    }
+    renderSummary();
+  }
+  function renderList(){
+    listEl.innerHTML = items.map(function(item, i){
+      return '<div class="bulk-row"><span class="bulk-num">' + (i+1) + '</span>'
+        + '<span class="bulk-main"><span class="bulk-title" data-no-i18n>' + esc(item.title || item.file.name) + '</span>'
+        + '<span class="bulk-file" data-no-i18n>' + esc(item.file.name) + ' · ' + bulkFileSize(item.file.size) + '</span></span>'
+        + '<span class="bulk-status st-' + item.status + '">' + esc(bulkStatusText(item)) + '</span></div>';
+    }).join('');
+    var rows = listEl.querySelectorAll('.bulk-row');
+    items.forEach(function(item, i){ item.el = rows[i] || null; });
+    renderSummary();
+  }
+  function refreshButtons(){
+    var c = counts();
+    btn.disabled = running || c.ready === 0;
+    btn.innerHTML = ICONS.upload + (running
+      ? ' Bulk Upload Chal Raha Hai…'
+      : ' Bulk Upload Shuru Karo' + (c.ready ? ' (' + c.ready + ' gaane)' : ''));
+    retryBtn.hidden = running || c.failed === 0;
+    retryBtn.textContent = 'Fail wale dobara try karo (' + c.failed + ')';
+    input.disabled = running;
+  }
+
+  input.addEventListener('change', function(){
+    if(running) return;
+    var files = Array.prototype.slice.call(input.files || []);
+    files.sort(function(a, b){ return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+    var seen = {};
+    items = files.map(function(file){
+      var title = bulkTitleFromFile(file.name);
+      var ext = (file.name.split('.').pop() || '').toLowerCase();
+      var item = { file: file, title: title, status: 'ready', pct: 0, error: '', note: '', el: null };
+      if(ext !== 'mp3'){ item.status = 'invalid'; item.note = 'Sirf MP3 chalega'; }
+      else if(file.size > 50*1024*1024){ item.status = 'invalid'; item.note = '50 MB se bada hai'; }
+      else if(!title){ item.status = 'invalid'; item.note = 'File naam se title nahi bana'; }
+      else if(seen[bulkTitleKey(title)]){ item.status = 'skipped'; item.note = 'Isi list me dobara hai — skip'; }
+      else seen[bulkTitleKey(title)] = true;
+      return item;
+    });
+    msgEl.innerHTML = '';
+    progWrap.hidden = true;
+    queueTotal = 0; queueFinished = 0; currentPct = 0;
+    renderList();
+    refreshButtons();
+  });
+
+  /* Pehle se live titles ki taaza list — inhe skip karna hai.
+     Page by page lao taaki 1000 se zyada gaane hon tab bhi sab milein. */
+  function fetchLiveTitleKeys(){
+    var keys = {};
+    (state.approved || []).forEach(function(s){ keys[bulkTitleKey(s.title)] = true; });
+    function fetchPage(from){
+      return sb.from('songs').select('title').eq('status', 'approved')
+        .order('created_at', { ascending: false }).range(from, from + 999)
+        .then(function(res){
+          if(res.error) throw res.error;
+          var rows = res.data || [];
+          rows.forEach(function(r){ keys[bulkTitleKey(r.title)] = true; });
+          if(rows.length === 1000) return fetchPage(from + 1000);
+          return keys;
+        });
+    }
+    return fetchPage(0);
+  }
+
+  function uploadOne(item, liveKeys){
+    if(liveKeys[bulkTitleKey(item.title)]){
+      item.status = 'skipped'; item.note = 'Pehle se live hai — skip';
+      currentPct = 0; updateItem(item);
+      return Promise.resolve();
+    }
+    item.status = 'uploading'; item.pct = 0; item.error = '';
+    currentPct = 0; updateItem(item); updateProgress();
+    var uid = state.user.id;
+    var stamp = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    var audioPath = uid + '/bulk-' + stamp + '.mp3';
+    return audioDuration(item.file).then(function(duration){
+      return uploadWithProgress('audio', audioPath, item.file, function(p){
+        item.pct = Math.round(p * 100);
+        currentPct = item.pct;
+        updateItem(item); updateProgress();
+      }).then(function(){
+        var row = {
+          user_id: uid, title: item.title, artist: 'SONIQ', genre: 'Hindi',
+          description: '', audio_path: audioPath, cover_path: null,
+          audio_format: 'mp3', duration_seconds: duration,
+          file_size_bytes: item.file.size, status: 'approved'
+        };
+        return sb.from('songs').insert(row).select().single();
+      }).then(function(res){
+        if(res.error) throw res.error;
+        item.status = 'done';
+        liveKeys[bulkTitleKey(item.title)] = true;
+      });
+    }).catch(function(e){
+      item.status = 'failed';
+      item.error = (e && e.message) || 'Upload fail ho gaya';
+      /* Aadha upload / bina row wali file saaf karo taaki retry saaf chale. */
+      sb.storage.from('audio').remove([audioPath]).then(function(){}, function(){});
+    }).then(function(){
+      currentPct = 0;
+      updateItem(item);
+    });
+  }
+
+  function runBulk(onlyFailed){
+    if(running) return;
+    var queue = items.filter(function(it){
+      return onlyFailed ? it.status === 'failed' : it.status === 'ready';
+    });
+    if(!queue.length) return;
+    running = true;
+    msgEl.innerHTML = '';
+    progWrap.hidden = false;
+    queueTotal = queue.length; queueFinished = 0; currentPct = 0;
+    updateProgress();
+    refreshButtons();
+    fetchLiveTitleKeys().then(function(liveKeys){
+      var chain = Promise.resolve();
+      queue.forEach(function(item){
+        chain = chain.then(function(){
+          return uploadOne(item, liveKeys).then(function(){
+            queueFinished++;
+            updateProgress();
+            refreshButtons();
+          });
+        });
+      });
+      return chain;
+    }).then(function(){
+      running = false;
+      var c = counts();
+      msgEl.innerHTML = '<div class="bulk-ok">Bulk upload khatm — ' + c.done + ' gaane live, '
+        + c.skipped + ' skip (pehle se live / dobara), ' + c.failed + ' fail'
+        + (c.failed ? '. Neeche wale button se fail wale dobara try karo.' : '.')
+        + ' Live gaane website aur app dono par dikhenge.</div>';
+      toast(c.failed ? 'Bulk upload khatm — ' + c.failed + ' fail' : 'Saare gaane live ho gaye');
+      refreshButtons();
+      loadApproved();
+    }).catch(function(e){
+      running = false;
+      msgEl.innerHTML = '<div class="form-err">' + esc((e && e.message) || 'Bulk upload shuru nahi hua. Dobara try karo.') + '</div>';
+      refreshButtons();
+    });
+  }
+
+  btn.addEventListener('click', function(){ runBulk(false); });
+  retryBtn.addEventListener('click', function(){ runBulk(true); });
+  window.addEventListener('beforeunload', function(e){
+    if(running){ e.preventDefault(); e.returnValue = ''; }
+  });
+  refreshButtons();
+}
 function pageUpload(){
   if(!state.authReady){ loading(); return; }
   /* Login nahi hai to pehle artist landing: plans + tareeka + signup/login. */
@@ -4497,7 +4752,20 @@ function pageUpload(){
     return;
   }
   var admin = isAdmin();
-  app('<div class="form-card wide"><h1>Upload Song' + (admin ? ' <span style="color:var(--red)">(Admin)</span>' : '') + '</h1>'
+  /* Admin ke liye bulk upload upar — ek saath saare MP3 (jaise 134 Gemini gaane).
+     Aam user ko ye nahi dikhta, uska single upload pehle jaisa hi hai. */
+  var bulkHTML = admin
+    ? '<div class="form-card wide bulk-card"><h1>Bulk Upload <span style="color:var(--red)">(Admin)</span></h1>'
+      + '<p class="sub">Ek saath bahut saare MP3 chuno — jaise 134 Gemini gaane. Har file ka title file naam se banega (001- wala number hat jayega, dash ki jagah space), artist <b>SONIQ</b>, genre <b>Hindi</b>, aur har gaana seedha live (approved) hoga. Jo title pehle se live hai wo skip ho jayega. Gaane website aur app dono par dikhenge.</p>'
+      + '<div id="bMsg" data-no-i18n></div>'
+      + '<label class="f"><span>MP3 files chuno (multiple)</span><input type="file" id="bFiles" accept=".mp3,audio/mpeg" multiple><span class="hint">Ek baar me saari files select kar sakte ho. Har file max 50 MB. Upload chalte time ye page band mat karo.</span></label>'
+      + '<div id="bSummary" class="bulk-summary" data-no-i18n hidden></div>'
+      + '<div id="bProgressWrap" data-no-i18n hidden><div class="progress"><i id="bProgress"></i></div><p class="hint" id="bProgressText">0 / 0 ho gaye</p></div>'
+      + '<div id="bList" class="bulk-list" data-no-i18n></div>'
+      + '<div class="bulk-actions"><button class="btn btn-red" id="bBtn" disabled>' + ICONS.upload + ' Bulk Upload Shuru Karo</button>'
+      + '<button class="btn" id="bRetry" hidden>Fail wale dobara try karo</button></div></div>'
+    : '';
+  app(bulkHTML + '<div class="form-card wide"><h1>Upload Song' + (admin ? ' <span style="color:var(--red)">(Admin)</span>' : '') + '</h1>'
     + '<p class="sub">' + (admin
         ? 'Admin upload — MP3 or WAV up to 50 MB. Publish karte hi song sabke liye free play aur download ho jayega.'
         : 'Apna song upload karo — MP3 ya WAV, 50 MB tak. Admin payment aur song check karke approve karega, phir song Song List me sabko dikhega.')
@@ -4522,6 +4790,7 @@ function pageUpload(){
     + '<label class="check"><input type="checkbox" id="uRights"> I own this music or am authorized to distribute it, and I agree to the <a href="#/terms" style="color:var(--red);font-weight:800">&nbsp;Terms &amp; Copyright Policy</a>.</label>'
     + '<div id="uProgressWrap" hidden><div class="progress"><i id="uProgress"></i></div><p class="hint" id="uProgressText">Uploading… 0%</p></div>'
     + '<button class="btn btn-red" id="uBtn" style="width:100%;margin-top:8px">'+ICONS.upload+' Upload Song</button></div>');
+  if(admin) setupBulkUpload();
   $('#uBtn').addEventListener('click', function(){
     var title=$('#uTitle').value.trim(), artist=$('#uArtist').value.trim();
     var audioFile=$('#uAudio').files[0], coverFile=$('#uCover').files[0];
